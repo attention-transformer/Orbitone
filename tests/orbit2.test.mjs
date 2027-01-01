@@ -269,6 +269,17 @@ test('track send at zero removes its early reflections and late room',()=>{
  assert.ok(error(dry[0],wet[0])>.0001)
 })
 
+test('touch selection trims inference input but whole-track processing stays intact',()=>{
+ for(const rate of rates){
+   assert.deepEqual(extraction(20,40,84,rate,true),[19,41])
+   assert.deepEqual(extraction(20,40,84,rate),[0,84])
+   assert.deepEqual(extraction(0,.4,84,rate,true),[0,1.4])
+   assert.deepEqual(extraction(83,84,84,rate,true),[82,84])
+   assert.deepEqual(extraction(0,84,84,rate,true),[0,84])
+   assert.deepEqual(extraction(1,421,480,rate,true),[1,421])
+ }
+})
+
 test('a long recording keeps the last sample even at the full seven minute limit',()=>{
  const data={source:'quartet',from:100,to:900}
  assert.equal(needsQuartet(data,100,900),false)

@@ -1,4 +1,5 @@
 import {gunzipSync} from 'fflate'
+import {site,webModel} from './site'
 import type {Report} from './jobs'
 type Pack=NonNullable<Window['__orbitAssets']>[string]
 function component(id:string,signal:AbortSignal):Promise<Pack>{
@@ -32,6 +33,7 @@ function decode(data:string){
   return bytes
 }
 export async function readLocal(name:string,signal:AbortSignal,report?:Report):Promise<Uint8Array>{
+  if(site)return webModel(site.models[name],signal,report)
   const first=await component(name,signal)
   signal.throwIfAborted()
   if(typeof first==='string')return decode(first) // 1.0 standalone model packs

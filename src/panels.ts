@@ -1,3 +1,4 @@
+import {site} from './site'
 import {Rows} from './rows'
 import type {Studio} from './app'
 import { $,all,bind,checked,disabled,field,label,pressed,setText,visible,rangeFill } from './screen'
@@ -396,6 +397,7 @@ export class Panels {
     openPanel('help','使用帮助','CircleHelp',[
       '<div class="switch-line"><strong>外观跟随系统</strong>'+toggle('systemTheme','外观跟随系统')+'</div>',
       '<div class="help-copy">',
+      site?'<h3>在手机上使用</h3><p>点顶部的「＋」导入本机音频。播放和普通环绕无需加载 AI 模型。首次使用四轨时需加载约 78 MB，建议使用无线网络。选段制作可减少内存占用。保存后在浏览器下载列表中查找，也可在支持的手机上点「分享文件」。</p>':'',
       '<h3>一键制作</h3><p>导入歌曲后，点「一键制作」或按 P。默认制作整曲。只想处理一段，请先在波形上选中它。制作完成后可以对比原声、保存 24 位 FLAC 或撤销。重要作品请及时保存，切歌或刷新会清除本次制作的撤销记录。</p>',
       '<h3>调节多轨</h3><p>人声、鼓组、贝斯和其他乐器可以分别调整。拖动声场里的圆点改变方位和距离，再调高度和运动方式。添加自己的音轨后，可让它从 A 点或播放位置开始，最多同时混合 6 轨。歌曲超过 7 分钟时，先选较短的一段就能分轨。</p>',
       '<h3>先听空间效果</h3><p>戴上耳机，点击播放。切换「原声」和「效果」做对比。光点显示声源方向，点秒数可输入每轮 1 至 32 秒，数值越小转得越快。点 BPM 或「跟拍」可设置每轮拍数。建议关闭设备上其他空间音效，避免重复处理。</p>',
@@ -404,7 +406,7 @@ export class Panels {
       '<h3>文件与隐私</h3><p>拖入可编辑的 MP3、FLAC、WAV 等文件，解码能力由浏览器决定。单个文件上限 450 MB、30 分钟。无法读取 .ncm 等平台加密文件。音频、收藏和设置只保存在本浏览器，清理站点数据会移除本地副本。</p>',
       '<h3>键盘操作</h3><div class="shortcuts">',
       ...[['空格','播放或暂停'],['← / →','前后 5 秒'],['Shift + ← / →','上下一首'],['B','原声对比'],['P','一键制作或查看成品'],['C','试听推荐或下一段'],['L','片段循环'],['Z','放大选段或还原'],['[ / ]','设置起止点'],['I / E','导入或导出'],['F','沉浸模式'],['M','静音']].map(([k,v])=>'<div><kbd>'+k+'</kbd><span>'+v+'</span></div>'),
-      '</div><p class="credits">Orbitone '+ORBIT_BUILD+'　'+a.engine.renderer+'<br>双耳测量由 Bill Gardner 和 Keith Martin 提供，MIT Media Laboratory，1994。分轨采用 Deezer Spleeter，深度修复采用 Kai Li 和 Yi Luo 的 Apollo。详见随附的第三方许可文件。</p></div>',
+      '</div><p class="credits">Orbitone '+ORBIT_BUILD+'　'+a.engine.renderer+'<br>双耳测量由 Bill Gardner 和 Keith Martin 提供，MIT Media Laboratory，1994。分轨采用 Deezer Spleeter，深度修复采用 Kai Li 和 Yi Luo 的 Apollo。'+(site?'<a href="./THIRD-PARTY.md" target="_blank" rel="noopener">组件来源</a> · <a href="./licenses/INDEX.txt" target="_blank" rel="noopener">许可清单</a>':'详见随附的第三方许可文件。')+'</p></div>',
       '<div class="form-actions"><button class="action neutral" id="helpEars">'+icon('Headphones',16)+'测试耳机</button><button class="action primary" id="helpDone">知道了</button></div>'
     ].join(''))
     checked('systemTheme',local<string>('theme','system')==='system')

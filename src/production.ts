@@ -1,3 +1,4 @@
+import {site} from './site'
 import {measureQuartet,balance} from './balance'
 import {arrange,drySum,mixedStage,looks,type StageAudio,type Look,type StageMix} from './stage'
 import {clamp,seconds,type Analysis,type AudioData,type Settings,type Stereo} from './model'
@@ -81,8 +82,8 @@ export function plan(a:Analysis,current:Settings,duration:number,stage?:StageAud
   }
   return {patch,look}
 }
-export function extraction(from:number,to:number,duration:number,rate:number){
-  if(duration<=maxSplitSeconds)return [0,duration]
+export function extraction(from:number,to:number,duration:number,rate:number,selectedOnly=false){
+  if(!selectedOnly&&duration<=maxSplitSeconds)return [0,duration]
   const limit=Math.round(maxSplitSeconds*rate),last=Math.round(to*rate)
   const first=Math.round(from*rate)
   const extra=Math.min(rate,Math.max(0,Math.floor((limit-last+first)/2)))
@@ -148,16 +149,19 @@ export async function produce({music,song,analysis,settings,style,pairTitle}:Inp
   }
   const partial=needsQuartet(stage,first,last)
   if(partial&&duration>=.25&&last-first<=Math.round(rate*maxSplitSeconds)){
-    const [head,tail]=extraction(from,to,duration,rate)
+    // Keep the phone's peak memory tied to the requested excerpt. The
+    // regular four-stem command and full-track selection still split all.
+    const mobile=!!site&&settings.scoped&&matchMedia('(pointer: coarse)').matches
+    const [head,tail]=extraction(from,to,duration,rate,mobile)
     try{
       const fresh=await quartet(music,head,tail,signal,meter(report,start,69))
       stage=stage?{...fresh,names:stage.names,parts:[...fresh.parts,...stage.parts.slice(3)]}:fresh
       if(music.stage)notes.push('已为新选段重新分轨，保留添加的音轨。')
-      if(head>0||tail<duration)notes.push('长音频仅对选段附近分轨，其余声音归入其他乐器。')
+      if(head>0||tail<duration)notes.push(mobile?'选段外的声音留在其他乐器轨。':'长音频仅对选段附近分轨，其余声音归入其他乐器。')
     }catch(e){
       cancel(e,signal)
       if(stage)throw Error('无法为新选段分轨，已保留之前的分轨和手动调整。')
-      notes.push('四轨模型未能运行，已改用立体声空间处理。可检查本地模型后重试。')
+      notes.push(site?'这次使用立体声空间处理。四轨模型未能运行，请检查网络或选取较短的片段重试。':'四轨模型未能运行，已改用立体声空间处理。可检查本地模型后重试。')
     }
   }else if(!stage)notes.push(duration<.25?'短音效采用立体声空间处理。':'长音频采用立体声空间处理。选取 7 分钟内片段可分轨。')
   else if(partial)notes.push('沿用之前的局部分轨。分轨范围外的声音归入其他乐器。')

@@ -2,6 +2,7 @@ import { type AudioData, type Mix, type Stats, type Stereo, buffers, exportWindo
 import {offsets} from './stage'
 import {makeWorker} from './engine'
 import {readLocal} from './packed'
+import {site} from './site'
 import type {Format,Output} from './export-worker'
 
 export type Report=(percent:number,stage:string)=>void
@@ -31,7 +32,7 @@ function work<T>(code:string,data:object,transfer:Transferable[],signal:AbortSig
       else if(m.stage)progress(m.value,m.stage)
       else progress(m.progress,'渲染音频')
     }
-    worker.onerror=e=>{stop();reject(Error(e.message||'音频任务中断，可能可用内存不足。'))}
+    worker.onerror=e=>{stop();reject(Error(e.message||(site?'任务未能完成，请检查网络或先处理较短的选段。':'音频任务中断，可能可用内存不足。')))}
     try{worker.postMessage(data,transfer)}catch(e){stop();reject(e)}
   })
 }
@@ -44,19 +45,31 @@ export function runModel(kind:'spleeter'|'apollo',pcm:Stereo,sr:number,signal:Ab
 export function runModel(kind:Model,pcm:Stereo,sr:number,signal:AbortSignal,report:Report,gpu:boolean,prepared:Prepared|undefined):Promise<Stereo|Stereo[]>
 export async function runModel(kind:Model,pcm:Stereo,sr:number,signal:AbortSignal,report:Report,gpu=true,prepared?:Prepared):Promise<Stereo|Stereo[]>{
   signal.throwIfAborted()
-  report(0,'准备本地模型')
+  report(0,site?'准备音频模型':'准备本地模型')
   const names=kind==='quartet'?['runtime','stem-vocals','stem-drums','stem-bass','stem-other']:kind==='spleeter'?['runtime','vocals','accompaniment']:['runtime','apollo']
   const weights:Record<string,Uint8Array>=prepared?.weights??{}
+  const total=names.reduce((n,key)=>n+(site?.models[key].bytes??0),0)
+  const setup=site?22:1
+  let loaded=0
   for(const [i,name] of names.entries()){
-    weights[name]??=await readLocal(name,signal,p=>report((i+p)/names.length,'准备模型 '+Math.floor(100*(i+p)/names.length)+'%'))
+    const bytes=site?.models[name].bytes||0
+    const status=(fraction:number)=>{
+      if(!site){report((i+fraction)/names.length,'准备模型 '+Math.floor(100*(i+fraction)/names.length)+'%');return}
+      const done=loaded+fraction*bytes
+      report(setup*done/total,'加载模型 '+Math.round(done/1e6)+' / '+Math.ceil(total/1e6)+' MB')
+    }
+    if(site)status(0)
+    weights[name]??=await readLocal(name,signal,status)
+    loaded+=bytes
   }
   signal.throwIfAborted()
-  report(1,'准备音频')
+  report(setup,'准备音频')
   const audio=prepared?.pcm??await convert(pcm,sr,44100)
   const transfer=[...Object.values(weights),...audio].map(x=>x.buffer as ArrayBuffer)
   let result:{audio:Stereo|Stereo[]}
   try{
-    result=await work<{audio:Stereo|Stereo[]}>(ORBIT_AI,{kind,weights,pcm:audio,gpu},transfer,signal,report)
+    result=await work<{audio:Stereo|Stereo[]}>(ORBIT_AI,{kind,weights,pcm:audio,gpu},transfer,signal,
+      site?(p,stage)=>report(setup+(98-setup)*p/100,stage):report)
   }catch(e){
     const message=String(e)
     if(!gpu||signal.aborted||/out of memory|memory allocation|allocated|内存|损坏|输出异常/i.test(message)||
@@ -82,7 +95,7 @@ export async function renderFile(input:AudioData,settings:Mix,stats:Stats,format
   signal.throwIfAborted()
   const shifts=input.stage&&offsets(input.stage,settings.stage,input.rate)
   const music=exportWindow(input,from,to,output==='mix'&&cycles===1,cycles===1,shifts)
-  const code=(format==='flac'?ORBIT_FLAC+'\n;\n':'')+ORBIT_RENDER
+  const code=format==='flac'?(site?ORBIT_FLAC:ORBIT_FLAC+'\n;\n'+ORBIT_RENDER):ORBIT_RENDER
   const transfer:Transferable[]=buffers(music)
   const pipe=music.endFrame?new MessageChannel():undefined
   if(pipe){

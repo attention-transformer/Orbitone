@@ -1,3 +1,4 @@
+import {fileShare} from './site'
 import {prepareAudio} from './prepare'
 import type {Studio} from './app'
 import {masterFile,maxSplitSeconds,produce,type RecordMix} from './production'
@@ -146,6 +147,7 @@ export class Production {
     const {result:r,settings:s}=m,changed=this.updated(m),active=!!m.previous
     const zone=s.scoped?seconds(s.a,1)+' – '+seconds(s.b,1):'整曲 '+seconds(a.duration)
     const count=r.music.stage?.names.length
+    const share=fileShare(m.file,m.name)
     openPanel('production','制作结果','WandSparkles',`
       <section class="result-heading">
         <h3>${esc(looks[r.look])}</h3>
@@ -166,9 +168,11 @@ export class Production {
         <button id="adjustPrint" class="action neutral" ${active&&a.music.stage&&!changed?'':'hidden'}>${icon('SlidersHorizontal',16)}调节多轨</button>
       </div>
       <div class="result-footer"><button id="undoPrint" class="text-btn" ${active?'':'hidden'}>${icon('Undo2',15)}撤销制作</button>
+${share?'<button id="sharePrint" class="text-btn">分享文件</button>':''}
       <button id="redoPrint" class="text-btn">重新制作</button></div>`)
     bind('applyPrint',()=>{this.apply(m,capture(a),true);this.open()})
     bind('undoPrint',()=>void this.undo(m));bind('redoPrint',()=>this.create())
+    if(share)bind('sharePrint',()=>share().catch(e=>{if(e.name!=='AbortError')toast('无法分享，请点「保存 FLAC」存到本机。',true)}))
     bind('savePrint',()=>{save(m.file,m.name);toast('已请求保存到浏览器下载目录')})
     bind('newPrint',()=>a.tasks.exportDialog())
     bind('adjustPrint',()=>a.soundstage.open())

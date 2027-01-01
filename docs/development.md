@@ -2,14 +2,14 @@
 
 [项目首页](../README.md) · [接手与回归清单](../HANDOVER.md) · [优化实测](optimization.md) · [依赖和许可](../THIRD-PARTY.md)
 
-想直接听歌可以 [下载离线包](https://github.com/attention-transformer/Orbitone/releases/download/v2.0.0/Orbitone-2.0.0-offline.zip)。下文用于修改 TypeScript、重新打包、复测音频与定位问题。
+想直接听歌可以 [打开网页版](https://attention-transformer.github.io/Orbitone/) 或 [下载离线包](https://github.com/attention-transformer/Orbitone/releases/download/v2.0.0/Orbitone-2.0.0-offline.zip)。下文用于修改 TypeScript、重新打包、复测音频与定位问题。
 
 ## 准备环境
 
 开发和交付验证使用 Windows 11、Node.js 24、npm、Python 3.12、桌面 Chrome 或 Edge。浏览器回归还需要在 PATH 中能找到 `ffmpeg`，音频检查建议同时安装 `ffprobe`。构建自身不调用系统 FFmpeg。
 
 ```powershell
-git clone https://github.com/attention-transformer/Orbitone.git
+git clone --single-branch --branch main https://github.com/attention-transformer/Orbitone.git
 Set-Location Orbitone
 npm ci
 python -m venv .venv
@@ -40,6 +40,34 @@ npm run build
 | 导入、保存和恢复 | [imports.ts](../src/imports.ts)、[library.ts](../src/library.ts)、[prepare.ts](../src/prepare.ts) |
 
 混音的音量和静音要写入成品，监听音量和原声对比只影响试听。试听推荐在「采用」之前应能完整恢复。后台结果不能覆盖用户后来的编辑。调整这些逻辑时请读 [HANDOVER.md](../HANDOVER.md) 里的时序和音频缓冲区说明。
+
+## GitHub Pages 网页版
+
+[在线地址](https://attention-transformer.github.io/Orbitone/) 使用 `gh-pages` 分支根目录，`main` 保存开发源码。只克隆 `main` 可以跳过构建好的模型分片。完成上面的依赖和模型准备后，在项目根目录运行以下命令。
+
+```powershell
+npm run build:pages
+npm run qa:pages
+npm run preview:pages
+```
+
+本机访问 [http://127.0.0.1:48328/Orbitone/](http://127.0.0.1:48328/Orbitone/)。预览服务只读取发布清单中的文件，使用与线上相同的项目子路径。用 Ctrl+C 停止。不要用 `file://` 直接打开网页发行目录。该版本使用同源请求、Web Crypto 和浏览器缓存，需要 HTTPS 或本机回环地址。
+
+- [pages.mjs](../tools/pages.mjs) 将试听曲、字体、推理线程、编码器与模型拆开。模型原始块最大 4 MiB，压缩后独立命名。启动阶段不拉取分轨、修复或导出模型。
+- [site.ts](../src/site.ts) 核对每个模型分片的 SHA-256，重试失败的请求，尽量复用浏览器中校验通过的缓存。首次四轨模型与推理引擎合计约 78 MB，另有页面、试听曲、推理和编码脚本。清除站点数据可能需要重新加载组件，也可能清掉曲库。
+- [production.ts](../src/production.ts) 对触屏设备的选段制作缩小分轨输入，前后各留最多一秒。手动四轨分离和整曲制作仍处理整曲。离线版本保留原有模型读取路径。
+- [pages.mjs 浏览器测试](../tests/pages.mjs) 启动临时预览服务，检查手机与桌面播放、调速、一键制作、FLAC 文件头、多轨独听与撤销、本地曲库恢复。仅本机测试会模拟加载失败和缓存损坏，文件分享面板使用替身，测试不会发送音频。
+
+发布时只取 `dist/.pages-files.json` 列出的 `dist/pages/` 文件，逐项核对大小和摘要后放入独立的 `gh-pages` 分支根目录。保留 `.nojekyll`、`THIRD-PARTY.md` 和 `licenses/`。清单本身、模型源文件、测试录音和旧构建残留均留在发布目录之外。检查分支差异后正常推送，保留前次提交以便回退。
+
+上线后在新终端复测公开地址。下面命令会通过两个全新的浏览器会话各加载一次四轨模型。单独测触控可在 `node tests/pages.mjs` 后加 `--mobile-only`。
+
+```powershell
+$env:ORBITONE_PAGES_URL = 'https://attention-transformer.github.io/Orbitone/'
+try { node tests/pages.mjs } finally { Remove-Item Env:ORBITONE_PAGES_URL }
+```
+
+检查 `qa/pages/live/` 的报告、截图和 FLAC。发布目录按内容生成文件名，若站点刚更新且遇到加载错误，核对 GitHub 的 Pages 构建提交以及浏览器实际收到的 `index.html` 和脚本地址。
 
 ## 从快到慢做回归
 

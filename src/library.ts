@@ -1,3 +1,4 @@
+import {readDemo,site} from './site'
 import {channelBlob,unpack} from './prepare'
 import {parseBlob,selectCover} from 'music-metadata'
 import {validAudio,type StageAudio} from './stage'
@@ -30,7 +31,7 @@ export function lineAt(lines:Line[],t:number){
 export function demoList():Song[]{
   return ['solar','harbor'].map((key,i)=>({
     id:key,title:i?'Still Harbor':'Solar Drift',artist:'Orbitone',format:'MP3',quality:'320 kbps',sourceRate:48000,
-    channels:2,duration:i?72:84,size:Math.round(ORBIT_DEMOS[key].split(',')[1].length*.75),
+    channels:2,duration:i?72:84,size:site?.demoBytes[key]??Math.round(ORBIT_DEMOS[key].split(',')[1].length*.75),
     fileName:(i?'Still Harbor':'Solar Drift')+'.mp3',added:2-i,favorite:false,demo:key
   }))
 }
@@ -260,8 +261,8 @@ export class Library {
     this.volatile.delete(song.id)
     this.items=this.items.filter(t=>t.id!==song.id)
   }
-  async read(song:Song):Promise<Blob>{
-    if(song.demo)return (await fetch(ORBIT_DEMOS[song.demo])).blob()
+  async read(song:Song,signal?:AbortSignal):Promise<Blob>{
+    if(song.demo)return readDemo(song.demo,signal)
     if(this.volatile.has(song.id))return this.volatile.get(song.id)!
     const db=this.db
     if(!db)throw Error('音频不可用，请重新导入。')

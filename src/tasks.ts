@@ -1,3 +1,4 @@
+import {fileShare,site} from './site'
 import {Rows} from './rows'
 import type {Studio} from './app'
 import {clamp,safeName,seconds,type Stereo} from './model'
@@ -34,7 +35,7 @@ export class Tasks {
     if(!this.controller)return
     openPanel('job',this.status.title,'Activity','<div class="job"><div class="switch-line"><span id="jobState"></span><strong class="num" id="jobPercent"></strong></div>'+
       '<progress value="0" max="100" id="jobProgress"></progress><p id="jobTime" class="hint"></p></div>'+
-      '<p class="hint">任务在本机运行。可以隐藏此窗口继续试听，请保留页面，完成前避免切换歌曲。</p>'+
+      (site?'<p class="hint">音频只在本机处理。首次使用会联网加载所需组件，请保持页面打开。</p>':'<p class="hint">任务在本机运行。可以隐藏此窗口继续试听，请保留页面，完成前避免切换歌曲。</p>')+
       '<div class="form-actions"><button class="text-btn" id="stopWork">取消任务</button><button id="hideWork" class="action neutral">后台处理</button></div>')
     bind('stopWork',()=>this.cancel());bind('hideWork',close);this.update()
   }
@@ -43,7 +44,7 @@ export class Tasks {
     statusJob(title,stage,pct)
     const elapsed=Math.max(0,(performance.now()-started)/1000)
     let text='已用 '+seconds(Math.floor(elapsed))
-    if(pct>12 && pct<97 && elapsed>5&&!stage.includes('切换'))text+='　预计还需 '+seconds((100-pct)*elapsed/pct)
+    if(pct>12 && pct<97 && elapsed>5&&!stage.includes('切换')&&!stage.includes('加载模型'))text+='　预计还需 '+seconds((100-pct)*elapsed/pct)
     setText('jobTime',text)
   }
   private cancel(){
@@ -351,12 +352,14 @@ export class Tasks {
   private showResult(){
       if(!this.last)return
       const {result,failures,reduction,overload}=this.last
+      const share=fileShare(result.blob,result.name)
       openPanel('result','导出完成','CircleCheck','<div class="result"><strong>'+esc(result.name)+'</strong><span>'+ (result.blob.size/1048576).toFixed(2)+' MB</span></div>'+
         '<p class="hint">已交给浏览器保存。可在下载列表中查找，如果没有开始下载，请再次保存。</p>'+
         (reduction>.005?'<p class="hint">峰值保护最大衰减 '+reduction.toFixed(2)+' dB，左右声道同步调整。</p>':'')+
         (overload?'<p class="danger">部分采样在编码前超出满刻度，可能出现失真。请检查原始音轨或降低混音增益。</p>':'')+
         (failures.length?'<p class="danger">跳过 '+failures.length+' 首无法解码的文件　'+esc(failures.join('、'))+'</p>':'')+
-        '<div class="form-actions"><button id="saveAgain" class="action neutral">再次保存</button><button id="doneResult" class="action primary">完成</button></div>')
+        '<div class="form-actions">'+(share?'<button id="shareFile" class="text-btn">分享文件</button>':'')+'<button id="saveAgain" class="action neutral">再次保存</button><button id="doneResult" class="action primary">完成</button></div>')
+      if(share)bind('shareFile',()=>share().catch(e=>{if(e.name!=='AbortError')toast('无法分享，请用「再次保存」下载文件。',true)}))
       bind('saveAgain',()=>save(result.blob,result.name))
       bind('doneResult',()=>{this.last=undefined;close()})
   }

@@ -6,7 +6,7 @@ import {join} from 'node:path'
 import {gzipSync} from 'node:zlib'
 export const out=process.env.ORBITONE_BUILD_DIR||'dist/Orbitone'
 export async function bundle(entry,define={},additional={}){
-  const b=await build({entryPoints:[entry],bundle:true,minify:true,platform:'browser',target:['chrome110','firefox115','safari16.4'],write:false,legalComments:'none',charset:'utf8',format:'iife',define:{'import.meta.url':'"file:///"',...define},logLevel:'warning',...additional})
+  const b=await build({entryPoints:[entry],bundle:true,minify:true,platform:'browser',target:['chrome110','firefox115','safari16.4'],write:false,legalComments:'none',charset:'utf8',format:'iife',define:{'import.meta.url':'"file:///"',ORBIT_PAGE:'undefined',...define},logLevel:'warning',...additional})
   return b.outputFiles[0].text
 }
 export async function jobs(){
@@ -24,7 +24,7 @@ export async function jobs(){
   return {ORBIT_ZIP:JSON.stringify(z),ORBIT_FALLBACK:JSON.stringify(decoder),ORBIT_WORKLET:JSON.stringify(a),ORBIT_ANALYZER:JSON.stringify(b),ORBIT_AI:JSON.stringify(c),ORBIT_RENDER:JSON.stringify(d),ORBIT_FLAC:JSON.stringify(e)}
 }
 const more=JSON.parse(await readFile(new URL('./quartet.json',import.meta.url),'utf8'))
-const sources={
+export const sources={
  ...Object.fromEntries(more.map(x=>[x.key,[x.filename,x.sha]])),
  decoder:['node_modules/@ffmpeg/core/dist/umd/ffmpeg-core.wasm'],
  runtime:['node_modules/onnxruntime-web/dist/ort-wasm-simd-threaded.jsep.wasm'],

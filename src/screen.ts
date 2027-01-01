@@ -1,3 +1,4 @@
+import {site} from './site'
 import {btn,icon,slider,toggle,trajectory} from './icons'
 
 export const $=<T extends HTMLElement=HTMLElement>(id:string) => document.getElementById(id) as T
@@ -6,13 +7,14 @@ export const all=<T extends HTMLElement=HTMLElement>(selector:string,root:Parent
 export function screen(available:boolean){
  const brand='<div class="brand"><img src="'+ORBIT_ART.mark+'" width="40" height="38" alt=""><span>Orbitone</span></div>'
  if(!available){
-   const next=location.protocol==='file:'?'请完整解压离线包，用电脑上的 Chrome 或 Edge 打开 Orbitone 文件夹中的 index.html。':'请在 Chrome 或 Edge 中打开这个网址。'
+   const next=location.protocol==='file:'?'请完整解压离线包，用电脑上的 Chrome 或 Edge 打开 Orbitone 文件夹中的 index.html。':'请用手机的系统浏览器或新版 Chrome、Safari、Edge 打开此链接。'
    $('app').innerHTML='<main class="needs-audio">'+brand+
      '<h1>这个窗口无法处理音频</h1><p>当前浏览器没有提供 Web Audio。'+next+'</p>'+
      '<button id="retryAudio" class="action primary">'+icon('RotateCw',16)+'重新检测</button></main>'
    $('retryAudio').onclick=()=>location.reload()
    return
  }
+ if(site)document.body.dataset.online=''
  $('app').innerHTML=[
  '<a class="skip-link" href="#play">跳到播放控制</a>',
  '<header class="app-bar"><div class="container header-inner">',
@@ -83,6 +85,7 @@ export function screen(available:boolean){
  '</div></div>',
  '<section id="library" hidden aria-label="音乐库"></section>',
  '<div class="track-busy" id="loading" role="status" hidden>'+icon('LoaderCircle',28)+'<span id="loadingText">正在读取音频</span></div>',
+ site?'<div class="track-busy demo-retry" id="demoRetry" hidden><p role="status">试听曲没有加载完成</p><div><button class="action neutral" id="retryDemo">重试</button><button class="action primary" id="firstImport">'+icon('Plus',17)+'导入自己的音频</button></div></div>':'',
  '</section>',
  '<aside class="inspector" id="inspector" aria-label="效果调节">',
  '<div class="inspector-head"><h2>'+icon('SlidersHorizontal',19)+'音效控制</h2><button id="reset" class="text-btn" title="恢复音效默认值">'+icon('RotateCcw',15)+'重置</button></div>',

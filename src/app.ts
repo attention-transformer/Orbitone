@@ -1,3 +1,4 @@
+import {site} from './site'
 import {arrange,drySum,mixedStage} from './stage'
 import {prepareAudio} from './prepare'
 import {Production} from './session'
@@ -9,7 +10,7 @@ import {tones,repeats,clamp,cleanSettings,defaults,durationOf,seconds,parseTime,
 import {Field} from './visualizer'
 import {Timeline} from './timeline'
 import { $,all,attr,bind,checked,disabled,field,label,pressed,rangeFill,screen,setText,visible } from './screen'
-import {Library,cover,local,keep,parseLrc,lineAt,readLrc,type Song,type Line} from './library'
+import {Library,audioFile,protectedFile,cover,local,keep,parseLrc,lineAt,readLrc,type Song,type Line} from './library'
 import {icon,esc} from './icons'
 import {toast,problem,dialogPage,undoable,dismissUndo,confirmPanel} from './dialog'
 import {Panels} from './panels'
@@ -88,10 +89,12 @@ export class Studio {
   loading(value:boolean,text='正在分析音频'){
     this.busy=value;setText('loadingText',text)
     visible('loading',value)
+    if(site)visible('demoRetry',!value&&!this.ready&&!this.importing)
     for(const key of ['play','produce','export','previous','next'])disabled(key,value||!this.ready)
     $('inspector').inert=value||!this.ready
     $('loading').setAttribute('aria-busy',String(value))
   }
+  private intro?:AbortController
   private saveSoon(){
     clearTimeout(this.rememberTimer)
     const id=this.song.id
@@ -115,11 +118,16 @@ export class Studio {
     if(token!==this.serial||this.tasks.locked)return false
     if(this.ready){this.cancelDraft();this.persist()}
     this.engine.pause()
-    this.loading(true,'读取音频与分析重复段')
+    const intro=site&&song.demo&&!this.ready?new AbortController():undefined
+    this.intro=intro
+    this.loading(true,intro?'正在加载试听曲，可直接导入音频':'读取音频与分析重复段')
     if(play)void this.engine.unlock().catch(problem)
     try {
       if(song.duration>1800)throw Error('当前支持 30 分钟内的音频，请先截取需要的片段。')
-      const decoded=buffer??await this.engine.decode(await this.library.read(song))
+      const source=buffer?undefined:await this.library.read(song,intro?.signal)
+      if(token!==this.serial)return false
+      if(intro)setText('loadingText','正在生成波形')
+      const decoded=buffer??await this.engine.decode(source!)
       if(token!==this.serial)return false
       const frames=decoded[0].length
       const [{analysis,main,ready},restore,oldSettings]=await Promise.all([
@@ -171,7 +179,10 @@ export class Studio {
         problem(e)
       }
       return false
-    } finally {if(token===this.serial)this.loading(false)}
+    } finally {
+      if(intro===this.intro)this.intro=undefined
+      if(token===this.serial)this.loading(false)
+    }
   }
   renderSong(){
     const song=this.song
@@ -470,7 +481,16 @@ export class Studio {
     }).catch(problem)
     keep('current',this.song.id)
   }
-  importFiles(files:File[]){return importFiles(this,files)}
+  async importFiles(files:File[]){
+    // An explicit local import takes priority over the first network demo.
+    if(this.intro&&!this.importing&&files.some(f=>f.size&&audioFile(f)&&!protectedFile(f.name))){
+      this.serial++;this.intro.abort();this.intro=undefined
+      this.loading(false)
+      visible('demoRetry',false)
+    }
+    try{await importFiles(this,files)}
+    finally{if(site&&!this.ready&&!this.busy&&!this.importing)visible('demoRetry',true)}
+  }
   private systemTheme=matchMedia('(prefers-color-scheme: light)')
   private applyTheme(){
     const choice=local<string>('theme','system')
@@ -550,6 +570,10 @@ export class Studio {
     bind('viewSwitch',()=>this.field.toggle())
     bind('expand',()=>this.immersive())
     bind('import',()=>field('files').click())
+    if(site){
+      bind('firstImport',()=>field('files').click())
+      bind('retryDemo',()=>{if(!this.importing&&!this.busy)void this.load(this.library.items.find(t=>t.id==='solar')!,false,true)})
+    }
     field('files').onchange=()=>{const f=field('files');void this.importFiles(Array.from(f.files||[])).catch(problem);f.value=''}
     field('lrcFile').onchange=async()=>{
       const f=field('lrcFile'),file=f.files?.[0];f.value=''

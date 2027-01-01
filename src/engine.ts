@@ -2,9 +2,11 @@ import type {AudioData,Mix,Moment,Stats,Stereo,Analysis} from './model'
 import {buffers,copyAudio,baseStats} from './model'
 import {Mixer} from './dsp'
 import {readLocal} from './packed'
+import {site} from './site'
 
 export const initialMoment=():Moment=>({playing:false,ended:false,position:0,peakL:0,peakR:0})
 export function makeWorker(script:string){
+  if(site&&script.startsWith('./assets/'))return new Worker(script)
   const url=URL.createObjectURL(new Blob([script],{type:'text/javascript'}))
   try {return new Worker(url)}
   finally {URL.revokeObjectURL(url)}
@@ -114,7 +116,7 @@ export class Engine {
     const ctrl=new AbortController()
     let wasm:Uint8Array
     try{wasm=await readLocal('decoder',ctrl.signal)}
-    catch{throw Error('浏览器无法直接解码此格式，请使用带 models 文件夹的完整版。')}
+    catch{throw Error(site?'兼容解码器加载失败，请检查网络后重试，或导入 MP3、WAV 等格式。':'浏览器无法直接解码此格式，请使用带 models 文件夹的完整版。')}
     const bytes=await file.arrayBuffer()
     return new Promise<Stereo>((resolve,reject)=>{
       const worker=makeWorker(ORBIT_FALLBACK)

@@ -386,3 +386,42 @@ dialog {container:sheet / inline-size}
  .song-info strong,.song-info p {text-overflow:ellipsis}
  .dialog-content .choices:has(button:nth-child(3):last-child) button {flex-basis:100%}
 }
+
+/* Also opened directly from mobile browsers and home screens. */
+body[data-online] {
+ padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+}
+.demo-retry {text-align:center;padding:var(--space-lg);background:var(--color-paper)}
+.demo-retry p {margin:0}
+.demo-retry>div {display:flex;align-items:center;justify-content:center;gap:var(--space-sm);flex-wrap:wrap}
+.help-copy .credits a {color:inherit;text-underline-offset:3px}
+@media(pointer:coarse) {
+ body[data-online] .app-bar button {min-height:44px}
+ body[data-online] .dialog-head .icon-btn {min-width:40px;min-height:40px}
+ body[data-online] dialog {max-height:calc(100dvh - max(20px,env(safe-area-inset-top)) - max(20px,env(safe-area-inset-bottom)))}
+ body[data-online] .form-actions button,body[data-online] .result-actions button {min-height:44px}
+ body[data-online] .result-footer {row-gap:4px}
+ body[data-online] .result-footer button {min-height:40px}
+ body[data-online] .progress-dock {bottom:max(16px,env(safe-area-inset-bottom))}
+}
+@container topbar (max-width:30rem) {
+ body[data-online] .brand span {display:none}
+}
+@container topbar (min-width:22.5rem) and (max-width:35rem) {
+ body[data-online] .actions #import {width:auto;padding-inline:9px;gap:3px}
+ body[data-online] .actions #import>span:first-of-type {display:inline}
+ body[data-online] .actions #export {min-width:39px}
+}
+@container topbar (min-width:24rem) and (max-width:40rem) {
+ body[data-online] .actions #help {visibility:visible;position:static;width:32px;min-height:40px;overflow:visible}
+}
+
+@container topbar (min-width:22rem) and (max-width:25.5rem) {
+ body[data-online] .actions #produce .icon {display:none}
+ body[data-online] .header-inner,body[data-online] .header-inner .actions {gap:4px}
+ body[data-online] .actions #import {padding-inline:7px}
+}
+@container topbar (min-width:40rem) and (max-width:44rem) {
+ body[data-online] .header-inner {gap:12px}
+ body[data-online] .actions #export span {display:none}
+}

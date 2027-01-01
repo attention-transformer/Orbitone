@@ -3,10 +3,10 @@
 </p>
 
 <h1 align="center">Orbitone</h1>
-<p align="center"><strong>离线空间音乐工作台</strong><br>戴上耳机，让人声停在前方，让伴奏绕着你移动。</p>
+<p align="center"><strong>空间音乐工作台</strong><br>戴上耳机，让人声停在前方，让伴奏绕着你移动。</p>
 
 <p align="center">
-  <a href="https://github.com/attention-transformer/Orbitone/releases/download/v2.0.0/Orbitone-2.0.0-offline.zip"><strong>下载 2.0 完整版 · 198 MiB</strong></a> &nbsp; · &nbsp;
+  <a href="https://attention-transformer.github.io/Orbitone/"><strong>直接打开网页版 · 手机 / 电脑</strong></a> &nbsp; · &nbsp;
   <a href="docs/guide.md">图文教程</a> &nbsp; · &nbsp;
   <a href="docs/optimization.md">优化与实测</a> &nbsp; · &nbsp;
   <a href="CHANGELOG.md">更新记录</a>
@@ -14,15 +14,19 @@
 
 ![Orbitone 工作台，金色选区标出 00:20 至 00:40，右侧可调整旋转速度、强度、距离和混响](docs/images/workspace.png)
 
-Orbitone 在浏览器里处理本地音频。导入一首歌，选好副歌，按 **P**，就能听到按节拍移动的耳机混音。可以保留整首歌，只让副歌开启环绕，也可以把这段循环导出。模型和解码器随完整版提供，断网也能使用。
+Orbitone 在浏览器里处理本地音频。导入一首歌，选好副歌，点 **一键制作**，就能听到按节拍移动的耳机混音。可以保留整首歌，只让副歌开启环绕，也可以把这段循环导出。
 
 ## 第一次打开
 
-1. 下载 [Orbitone-2.0.0-offline.zip](https://github.com/attention-transformer/Orbitone/releases/download/v2.0.0/Orbitone-2.0.0-offline.zip)，**完整解压**。保留 `Orbitone/index.html` 和同级的 `models/` 文件夹。
-2. 用桌面 Chrome 或 Edge 打开解压后的 `index.html`。调低耳机音量，按 **空格** 播放。首次已选好原创试听曲 *Solar Drift* 的第 20 至 40 秒。
-3. 按 **B** 比较原声与效果，按 **P** 一键制作。完成后点 **保存 FLAC**，或进入 **调节多轨** 继续调整。
+1. **[打开 Orbitone](https://attention-transformer.github.io/Orbitone/)**，或用手机扫码。无需登录、安装或解压。建议直接用系统浏览器打开。
+2. 戴好耳机，调低音量，点 **▶**。首次打开已选好原创试听曲 *Solar Drift* 的第 20 至 40 秒。点 **原声 / 效果** 对比，在 **旋转速度** 调节每圈秒数。
+3. 点 **＋ 导入** 选择自己的音频，拖动波形上的 **A、B**，点 **一键制作**。完成后点 **保存 FLAC**，或进入 **调节多轨**。电脑上也可以用空格播放、**B** 对比、**P** 制作。
 
-> GitHub 的 **Code → Download ZIP** 和 **Source code** 提供源码。直接使用请选 [发布页](https://github.com/attention-transformer/Orbitone/releases/latest) 里的 **offline.zip** 文件，含本地模型，无需安装 Node.js 或 Python。
+<p align="center"><a href="https://attention-transformer.github.io/Orbitone/"><img src="docs/images/open-orbitone.png" width="180" height="180" alt="手机扫码打开 Orbitone 网页版"></a><br><sub>手机扫码打开工作台</sub></p>
+
+播放与调速无需加载 AI 模型。首次四轨制作会按需加载约 **78 MB** 模型与推理引擎，建议使用 Wi-Fi 并保持页面打开。音频分析、混音和导出均在本机完成。[手机操作与常见问题](docs/guide.md)
+
+**电脑离线用**　下载 [2.0 完整离线包 · 198 MiB](https://github.com/attention-transformer/Orbitone/releases/download/v2.0.0/Orbitone-2.0.0-offline.zip)，完整解压后用桌面 Chrome 或 Edge 打开 `Orbitone/index.html`。保留同级的 `models/` 文件夹。GitHub 的 **Code → Download ZIP** 和 **Source code** 提供开发源码。
 
 ## 先听同一段的三种处理
 
@@ -50,7 +54,7 @@ Orbitone 在浏览器里处理本地音频。导入一首歌，选好副歌，�
 
 - **文件**　已测试 MP3、WAV、FLAC、M4A/AAC、Opus、AIFF、WMA。单文件上限 450 MB、30 分钟。请使用有权编辑的音频。工作台不接入在线曲库，不支持受保护的 `.ncm` 文件。
 - **分离**　一次自动四轨最多 7 分钟。长录音可先选一段，或使用整曲立体声处理。分轨可能有串音，修复无法保证还原已经丢失的细节。
-- **听感**　输出为普通双声道耳机音频，使用通用双耳滤波器。前后和高度定位因听者与耳机而异。桌面 Chrome、Edge 已实测，鸿蒙和 iOS 实体设备仍需验证。
+- **听感**　输出为普通双声道耳机音频，使用通用双耳滤波器。前后和高度定位因听者与耳机而异。桌面 Chrome、Edge 已实测。网页触控流程在浏览器模拟环境中验证，鸿蒙和 iOS 真机仍需验证。
 - **隐私**　播放器在本机完成分析、推理和导出，不上传歌曲。曲库依赖当前浏览器的本地存储，请保留原文件并另存重要成品。
 
 ## 开发与复现
@@ -65,7 +69,7 @@ python -m venv .venv
 npm run build
 ```
 
-打开 `dist/Orbitone/index.html`，或运行 `npm start` 后访问 [本机工作台](http://127.0.0.1:48327/)。`npm test` 运行信号处理和状态测试。完整构建、浏览器验收和打包流程见 [开发指南](docs/development.md)。
+网页版运行 `npm run build:pages` 和 `npm run preview:pages`，再打开 [项目路径预览](http://127.0.0.1:48328/Orbitone/)。离线版可打开 `dist/Orbitone/index.html`，或运行 `npm start` 后访问 [本机工作台](http://127.0.0.1:48327/)。`npm test` 运行信号处理和状态测试。完整构建、浏览器验收和打包流程见 [开发指南](docs/development.md)。
 
 [使用手册](OFFLINE.md) · [架构与回归清单](HANDOVER.md) · [组件、模型与素材来源](THIRD-PARTY.md) · [发布文件校验值](https://github.com/attention-transformer/Orbitone/releases/download/v2.0.0/SHA256SUMS.txt)
 
