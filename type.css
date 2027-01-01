@@ -1,0 +1,31 @@
+@font-face {
+  font-family:"Orbitone SC";
+  src:url("./assets/orbit-cjk.woff2") format("woff2");
+  font-weight:100 900; font-display:swap;
+  unicode-range:U+3000-9FFF,U+FF00-FFEF;
+}
+:root {
+ --font-display:"Instrument Sans","Orbitone SC","PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+ --font-body:"Figtree","Orbitone SC","PingFang SC","Microsoft YaHei","Noto Sans SC",system-ui,sans-serif;
+ --text-caption:.84rem;
+ --text-sm:.9rem;
+ --text-xs:.77rem;
+ --text-2xs:.72rem;
+}
+button { font-weight:480; }
+.brand {font-weight:690}
+nav button {font-weight:520;color:var(--color-ink-2)}
+.inspector-head h2,.panel-open strong,.switch-line h3,.dialog-head h2 {font-weight:600;letter-spacing:normal}
+.segmented button,.modes button {font-weight:490}
+#title {font-weight:650;letter-spacing:-.018em}
+#title:lang(zh-CN) {font-synthesis:none}
+.skip-link:not(:focus){visibility:visible;clip-path:inset(100%);max-width:1px;max-height:1px;pointer-events:none}
+.setting-name output small { font-weight:510; }
+.dialog-content .hint {text-wrap:pretty}
+@media(min-width:1161px){
+ .modes button{font-size:var(--text-sm)}
+ .direction button{min-height:28px;font-size:var(--text-caption)}
+ .segmented.compare button {font-size:var(--text-sm);padding-inline:var(--space-md)}
+ .scope button {font-size:var(--text-sm)}
+ .heart {margin-top:var(--space-3xs)}
+}

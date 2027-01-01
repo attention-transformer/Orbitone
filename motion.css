@@ -1,0 +1,41 @@
+/* The shared motion timings live in tokens.css. Playback follows the audio clock. */
+nav button::after { transform:scaleX(0); opacity:0; transition:transform var(--dur-short) var(--ease-out),opacity var(--dur-micro); }
+nav button[aria-current]::after { transform:none; opacity:1; }
+.segmented::before { transition:transform var(--dur-short) var(--ease-out),background-color var(--dur-micro); }
+.heart svg { fill:transparent; transition:fill var(--dur-micro); }
+.space-content { transition:opacity var(--dur-micro); }
+:where(.clock,.setting-value,.cycle-val,.bounds,.num,#jobPercent,#dockText,#elapsed,.export-cycles) { font-variant-numeric:tabular-nums; }
+
+@media (prefers-reduced-motion:no-preference){
+ @keyframes symbol-in { from { opacity:.48;scale:.85 } }
+ @keyframes enter { from { opacity:0;translate:0 4px } }
+ @keyframes arrive { from { opacity:.3;translate:6px 0 } }
+ @keyframes reveal { from { opacity:.4 } }
+ :is(#play,#mute,#repeat,#expand,#theme,#viewSwitch,#chorus) > svg,
+ .heart[aria-pressed=true] svg { animation:symbol-in var(--dur-micro) var(--ease-out); }
+ #library:not([hidden]) { animation:arrive var(--dur-short) var(--ease-out); }
+ .deck:has(#library[hidden]) :is(.now,.visual,.timeline), #lyricLine, #signalNote, #drop, #loading { animation:reveal var(--dur-micro) var(--ease-out); }
+ :is(#fixedRow,#field-distance,#bounds,#suggestionActions,#field-period):not([hidden]) { animation:reveal var(--dur-micro) var(--ease-out); }
+ dialog.switching .dialog-content,#notice { animation:enter var(--dur-short) var(--ease-out); }
+ #toast {transition:translate var(--dur-short) var(--ease-out),display var(--dur-short) allow-discrete}
+ #toast[hidden] {translate:0 calc(100% + 48px);pointer-events:none;transition-timing-function:var(--ease-in)}
+ .progress-dock { transition:opacity var(--dur-micro),translate var(--dur-short) var(--ease-out),display var(--dur-short) allow-discrete; }
+ .progress-dock[hidden] { opacity:0;translate:0 6px;pointer-events:none; }
+ @starting-style {
+   #toast:not([hidden]) {translate:0 12px}
+   .progress-dock:not([hidden]) {opacity:0;translate:0 6px}
+ }
+ dialog,dialog::backdrop {
+   opacity:0;
+   transition:opacity var(--dur-micro),transform var(--dur-micro) var(--ease-out),overlay var(--dur-micro) allow-discrete,display var(--dur-micro) allow-discrete;
+ }
+ dialog:not([open]) { pointer-events:none;transform:translateY(6px) scale(.99); }
+ dialog[open],dialog[open]::backdrop { opacity:1;transition-property:opacity,transform; }
+ @starting-style {
+   dialog[open] { opacity:0;transform:translateY(7px) scale(.99) }
+   dialog[open]::backdrop { opacity:0 }
+ }
+}
+@media (prefers-reduced-motion:reduce) {
+ *,*::before,*::after { animation:none !important; transition:none !important; scroll-behavior:auto !important; }
+}

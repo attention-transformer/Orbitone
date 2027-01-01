@@ -1,0 +1,6 @@
+numpy==2.6.0
+onnx==1.24.0
+scipy==1.18.1
+soundfile==0.14.0
+fonttools==4.69.1
+brotli==1.2.1

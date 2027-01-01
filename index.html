@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark light">
+<title>Orbitone · 空间音乐工作台</title>
+<style>
+html,body{background-color:#0c0d0f;color:#f6f6f6}
+body{margin:14vh auto;max-width:520px;padding:1em;font:16px/1.7 system-ui}
+a{color:#ffbc53;background-color:#0c0d0f}
+p{color:#aeafb5;background-color:#0c0d0f}
+@media(prefers-color-scheme:light){
+ html,body,p,a{background-color:#f7f6f3;color:#231f1a}
+ a{color:#934800}
+}
+</style>
+<body>
+<h1>Orbitone</h1>
+<a href="./dist/Orbitone/index.html">打开空间音乐工作台</a>
+<p>首次从源码运行，请先按照 <a href="README.md">README.md</a> 生成本地网页。已解压的完整版可以直接打开。</p>
+<script>
+const check = new Image()
+check.onload = () => location.replace('./dist/Orbitone/index.html')
+check.src = './dist/Orbitone/Orbitone.ico'
+</script>
+</body>
+</html>

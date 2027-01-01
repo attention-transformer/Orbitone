@@ -1,0 +1,563 @@
+{
+  "version": "2.0.0",
+  "date": "2027-01-01",
+  "platform": "Windows 11, Ryzen 7 7735H, 16 GiB",
+  "description": "Offline desktop checks. See optimization.md for scope, caveats and reproduction.",
+  "build": {
+    "1.1": {
+      "bytes": 173569594,
+      "files": 149,
+      "modelChunks": 104,
+      "htmlSha256": "89f65f6945be849a78dbc245e603b1d91f8cf4f8824e62f4111b582537759ae1",
+      "zipBytes": 128374089,
+      "zipSHA256": "545fe074285614bc791bbf39a580bb20fd141f794d44b5a6ce71905818e572a1"
+    },
+    "2.0": {
+      "bytes": 279655074,
+      "files": 201,
+      "modelChunks": 156,
+      "htmlSha256": "1390f1d44a926e6efcb9e20619d63b616d354a8bbf7dfbe9a498c6deafbeb24f",
+      "zipBytes": 207149087,
+      "zipSHA256": "7761a5a8845517de61c1a893f16354b178996988f272cbcbc852c03f7ebfacf6"
+    }
+  },
+  "unitTests": 59,
+  "productionChecks": [
+    "elevation and orbit variation",
+    "cancel keeps selection, elevation and original data",
+    "single action creates, verifies, and starts a four-track mix",
+    "audition original",
+    "audition render",
+    "downloaded 24-bit stereo FLAC has exactly 20 seconds",
+    "solo selects an independent stem",
+    "muting a soloed stem releases only its solo",
+    "one step undo restores the multi-solo state",
+    "custom path closes and playback no longer follows global rate",
+    "only the selected channel receives EQ and automation",
+    "per-track EQ and route survive focus changes",
+    "changed mix cannot masquerade as the already rendered master",
+    "cancel undo preserves edits",
+    "production undo restores source, settings, cue and stopped transport",
+    "background completion respects later edits and open panels",
+    "stem shortcut defaults to raw 24-bit WAV",
+    "four plain stereo WAVs with matching frame counts",
+    "downloaded stems sum to the 24-bit source",
+    "background undo restores the newer, pre-apply settings",
+    "touch layout accepts six independent files",
+    "a short take is audible at A by default",
+    "independent timing survives track selection",
+    "touch cancellation restores the original point",
+    "touch movement places the intended voice to the right",
+    "one undo rolls back one full drag",
+    "all six layers restore after a reload",
+    "reload preserves levels, route, height and timing",
+    "the imported file keeps its precise start",
+    "six channels including duplicate names export without overwrite",
+    "the selected WAV begins with exactly the aligned silence",
+    "cancel removal leaves all files",
+    "removing one manual track leaves the others",
+    "undo restores removed file and gain",
+    "restore single keeps the main track and range",
+    "a rejected file rolls back the whole add operation",
+    "missing quartet falls back to a visibly labelled stereo master",
+    "simulated GPU loss falls back to a real four-track CPU inference once",
+    "failed read-back keeps the current mix and previous render",
+    "user gain survives a bad render",
+    "a high inter-sample peak triggers exactly one quieter render and real verification",
+    "a silent solo cannot replace a working master",
+    "no page errors or network dependencies"
+  ],
+  "browsers": {
+    "chrome": {
+      "version": "159.0.8154.113",
+      "passed": 43,
+      "demoMs": 15910,
+      "errors": []
+    },
+    "edge": {
+      "version": "159.0.4402.72",
+      "passed": 43,
+      "demoMs": 14382,
+      "errors": []
+    }
+  },
+  "audioBlock": {
+    "units": "p50/p95/p99 and max in ms per 128 frames, above counts blocks > 2.667 ms, 9000 observations",
+    "sampleRate": 48000,
+    "run": [
+      {
+        "n": 1,
+        "throughput": 59.0045635112829,
+        "sec": 0.4067482,
+        "p50": 0.03699999999997772,
+        "p95": 0.06919999999996662,
+        "p99": 0.11320000000000618,
+        "max": 0.6353000000000293,
+        "above": 0,
+        "peak": 0.22462621331214905
+      },
+      {
+        "n": 4,
+        "throughput": 15.423767035309695,
+        "sec": 1.5560401,
+        "p50": 0.1514999999999418,
+        "p95": 0.26700000000005275,
+        "p99": 0.3944000000001324,
+        "max": 2.0680999999999585,
+        "above": 0,
+        "peak": 0.29343369603157043
+      },
+      {
+        "n": 6,
+        "throughput": 9.133453339299,
+        "sec": 2.6277027,
+        "p50": 0.24200000000018917,
+        "p95": 0.48289999999997235,
+        "p99": 0.7143999999998414,
+        "max": 3.995100000000093,
+        "above": 2,
+        "peak": 0.3166545629501343
+      }
+    ],
+    "concurrentLoad": [
+      {
+        "n": 1,
+        "throughput": 34.21443584030584,
+        "sec": 0.7014582999999999,
+        "p50": 0.06839999999999691,
+        "p95": 0.11639999999999873,
+        "p99": 0.17470000000002983,
+        "max": 1.8098999999999705,
+        "above": 0,
+        "peak": 0.22462621331214905
+      },
+      {
+        "n": 4,
+        "throughput": 7.7131648812404014,
+        "sec": 3.1115631999999995,
+        "p50": 0.3306999999999789,
+        "p95": 0.5045999999997548,
+        "p99": 0.805699999999888,
+        "max": 9.477699999999913,
+        "above": 3,
+        "peak": 0.29343369603157043
+      },
+      {
+        "n": 6,
+        "throughput": 5.4399906359627845,
+        "sec": 4.411772300000001,
+        "p50": 0.47999999999956344,
+        "p95": 0.6765999999997803,
+        "p99": 0.8977999999988242,
+        "max": 5.780899999999747,
+        "above": 2,
+        "peak": 0.3166545629501343
+      }
+    ]
+  },
+  "switchMaxStep": {
+    "early": 0.3508347659371793,
+    "final": 0.0022669434547424316
+  },
+  "soak": {
+    "development": {
+      "seconds": 1800,
+      "blocks": 675000,
+      "gaps": 0,
+      "nans": 0,
+      "peak": 0.9736090302467346,
+      "longest": 1,
+      "playout": {
+        "underrunEvents": 0,
+        "underrunDuration": 0
+      },
+      "next": []
+    },
+    "final": {
+      "seconds": 120,
+      "blocks": 45000,
+      "gaps": 0,
+      "nans": 0,
+      "peak": 0.9736090302467346,
+      "longest": 1,
+      "playout": {
+        "underrunEvents": 0,
+        "underrunDuration": 0
+      },
+      "next": []
+    }
+  },
+  "edgeLongRuns": [
+    {
+      "seconds": 212,
+      "ms": 52703,
+      "mode": "four stems",
+      "browserLufs": -16.7,
+      "ffmpegLufs": -16.7,
+      "ffmpegDbtp": -1.6,
+      "mainThreadLongTasks": [
+        {
+          "ms": 79,
+          "phase": "准备中"
+        },
+        {
+          "ms": 52,
+          "phase": "准备音频"
+        },
+        {
+          "ms": 83,
+          "phase": "核对各轨电平和频段重叠"
+        },
+        {
+          "ms": 71,
+          "phase": "production"
+        }
+      ]
+    },
+    {
+      "seconds": 422,
+      "ms": 25917,
+      "mode": "stereo",
+      "browserLufs": -17.8,
+      "ffmpegLufs": -17.8,
+      "ffmpegDbtp": -1.3,
+      "mainThreadLongTasks": [
+        {
+          "ms": 64,
+          "phase": "核对各轨电平和频段重叠"
+        }
+      ]
+    }
+  ],
+  "referenceFixture": {
+    "description": "7.5 s speech over instrumental. This specific voice recording is excluded.",
+    "quartet": {
+      "frames": 360000,
+      "maxResidual": 0,
+      "reconstructionLSB": 0,
+      "noFx": 0,
+      "spatialPeak": 0.8218427896499634,
+      "rms": [
+        0.06375413239892114,
+        0.02858748079424749,
+        0.04783633587491537,
+        0.047807520690135996
+      ],
+      "voiceSNRGain": 4.722400940650063
+    },
+    "quartet-cpu": {
+      "frames": 360000,
+      "maxResidual": 0,
+      "reconstructionLSB": 0,
+      "noFx": 0,
+      "spatialPeak": 0.8218094110488892,
+      "rms": [
+        0.06373947485659198,
+        0.028533775479121788,
+        0.047812554191787975,
+        0.047801879679944655
+      ],
+      "voiceSNRGain": 4.732893395693237
+    },
+    "corr-0": 0.9999667855486617,
+    "corr-1": 0.999977060728626,
+    "corr-2": 0.9999404782715156,
+    "corr-3": 0.9999929983085813,
+    "corr-mix": 0.9999992385806148
+  },
+  "speechLevelSweep": {
+    "description": "sourceDB is relative level, afterDB is output SNR. before and after measure added side energy relative to center (dB).",
+    "runs": [
+      {
+        "sourceDB": -12,
+        "afterDB": 1.27,
+        "deltaDB": 13.26,
+        "correlation": 0.50417,
+        "risk": 0,
+        "before": -11.2,
+        "after": -11.2
+      },
+      {
+        "sourceDB": -6,
+        "afterDB": 3.43,
+        "deltaDB": 9.42,
+        "correlation": 0.73925,
+        "risk": 0,
+        "before": -12.628,
+        "after": -12.628
+      },
+      {
+        "sourceDB": 0,
+        "afterDB": 5.38,
+        "deltaDB": 5.37,
+        "correlation": 0.84679,
+        "risk": 0.004,
+        "before": -14.144,
+        "after": -14.144
+      },
+      {
+        "sourceDB": 6,
+        "afterDB": 6.64,
+        "deltaDB": 0.63,
+        "correlation": 0.89328,
+        "risk": 0.497,
+        "before": -17.066,
+        "after": -19.44
+      },
+      {
+        "sourceDB": 12,
+        "afterDB": 7.5,
+        "deltaDB": -4.51,
+        "correlation": 0.92304,
+        "risk": 1,
+        "before": -22.257,
+        "after": -27.79
+      }
+    ]
+  },
+  "directionImpulse": {
+    "columns": [
+      "Hz",
+      "az",
+      "el",
+      "left mirror error",
+      "right mirror error",
+      "ear lag samples",
+      "left impulse L2",
+      "right impulse L2"
+    ],
+    "raw": [
+      [
+        44100,
+        0,
+        0,
+        0,
+        0,
+        0,
+        1.002,
+        1.002
+      ],
+      [
+        44100,
+        90,
+        0,
+        0,
+        0,
+        28,
+        0.368,
+        1.453
+      ],
+      [
+        44100,
+        180,
+        0,
+        0,
+        0,
+        0,
+        0.637,
+        0.637
+      ],
+      [
+        44100,
+        47,
+        25,
+        0,
+        0,
+        15,
+        0.389,
+        1.206
+      ],
+      [
+        44100,
+        90,
+        60,
+        0,
+        0,
+        11,
+        0.55,
+        1.221
+      ],
+      [
+        44100,
+        133,
+        90,
+        0,
+        0,
+        0,
+        0.807,
+        0.807
+      ],
+      [
+        48000,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0.985,
+        0.985
+      ],
+      [
+        48000,
+        90,
+        0,
+        0,
+        0,
+        31,
+        0.365,
+        1.435
+      ],
+      [
+        48000,
+        180,
+        0,
+        0,
+        0,
+        0,
+        0.636,
+        0.636
+      ],
+      [
+        48000,
+        47,
+        25,
+        0,
+        0,
+        17,
+        0.363,
+        1.169
+      ],
+      [
+        48000,
+        90,
+        60,
+        0,
+        0,
+        12,
+        0.542,
+        1.206
+      ],
+      [
+        48000,
+        133,
+        90,
+        0,
+        0,
+        0,
+        0.811,
+        0.811
+      ]
+    ]
+  },
+  "example": {
+    "sample": "Solar Drift 00:20–00:40",
+    "controlGainDB": 0.1,
+    "channels": 2,
+    "files": [
+      {
+        "asset": "Orbitone-2.0.0-spatial.flac",
+        "sha256": "4c2bdaf65333eee0ca68ee8ae924bc1a932dd1f588059d94a15e30a54a6f61dc",
+        "rate": 48000,
+        "frames": 960000,
+        "lufs": -14.6,
+        "dbtp": -1.9
+      },
+      {
+        "asset": "Orbitone-2.0.0-spatial.mp3",
+        "sha256": "146d14134465a250a09ea51b3574946d119170e8bf757487f77bc5cfc7a1bc4b",
+        "rate": 48000,
+        "frames": 960000,
+        "lufs": -14.6,
+        "dbtp": -1.9
+      },
+      {
+        "asset": "Orbitone-2.0.0-reference.flac",
+        "sha256": "189aa07ae43dd18a961b09ee823c6c3eedb7b5de3cbc9347f1b6e0207f5f176e",
+        "rate": 48000,
+        "frames": 960000,
+        "lufs": -14.6,
+        "dbtp": -3.5
+      }
+    ],
+    "balance": [
+      {
+        "40": {
+          "fourCycles": 0.078,
+          "dominantCycle": 27,
+          "leftRight": 0.335,
+          "corr": 0.999
+        },
+        "110": {
+          "fourCycles": 0.134,
+          "dominantCycle": 2,
+          "leftRight": 1.426,
+          "corr": 0.859
+        },
+        "300": {
+          "fourCycles": 0.772,
+          "dominantCycle": 6,
+          "leftRight": 2.601,
+          "corr": 0.702
+        },
+        "2000": {
+          "fourCycles": 0.351,
+          "dominantCycle": 40,
+          "leftRight": 1.574,
+          "corr": 0.824
+        },
+        "6500": {
+          "fourCycles": 0.261,
+          "dominantCycle": 64,
+          "leftRight": 0.928,
+          "corr": 0.921
+        },
+        "file": "Solar Drift - 同响度对照.flac",
+        "full": {
+          "fourCycles": 0.39,
+          "dominantCycle": 6,
+          "leftRight": 1.107,
+          "corr": 0.853
+        }
+      },
+      {
+        "40": {
+          "fourCycles": 0.113,
+          "dominantCycle": 4,
+          "leftRight": 0.298,
+          "corr": 0.997
+        },
+        "110": {
+          "fourCycles": 0.41,
+          "dominantCycle": 8,
+          "leftRight": 1.572,
+          "corr": 0.815
+        },
+        "300": {
+          "fourCycles": 1.852,
+          "dominantCycle": 4,
+          "leftRight": 2.933,
+          "corr": 0.276
+        },
+        "2000": {
+          "fourCycles": 4.085,
+          "dominantCycle": 4,
+          "leftRight": 4.219,
+          "corr": 0.311
+        },
+        "6500": {
+          "fourCycles": 4.609,
+          "dominantCycle": 4,
+          "leftRight": 4.511,
+          "corr": 0.424
+        },
+        "file": "Solar Drift - 四轨空间.flac",
+        "full": {
+          "fourCycles": 0.76,
+          "dominantCycle": 4,
+          "leftRight": 1.239,
+          "corr": 0.671
+        }
+      }
+    ]
+  }
+}

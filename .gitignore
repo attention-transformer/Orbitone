@@ -1,0 +1,16 @@
+node_modules/
+work/
+dist/
+qa/
+.cache/
+*.log
+*.tsbuildinfo
+.hallmark/
+.impeccable/
+.taste-skill/
+__pycache__/
+*.pyc
+artifacts/
+.venv/
+# Unreleased experimental manifest, separate from tools/resona/
+tools/models2.json

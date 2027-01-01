@@ -1,0 +1,97 @@
+# 从源码构建 Orbitone
+
+[项目首页](../README.md) · [接手与回归清单](../HANDOVER.md) · [优化实测](optimization.md) · [依赖和许可](../THIRD-PARTY.md)
+
+想直接听歌可以 [下载离线包](https://github.com/attention-transformer/Orbitone/releases/download/v2.0.0/Orbitone-2.0.0-offline.zip)。下文用于修改 TypeScript、重新打包、复测音频与定位问题。
+
+## 准备环境
+
+开发和交付验证使用 Windows 11、Node.js 24、npm、Python 3.12、桌面 Chrome 或 Edge。浏览器回归还需要在 PATH 中能找到 `ffmpeg`，音频检查建议同时安装 `ffprobe`。构建自身不调用系统 FFmpeg。
+
+```powershell
+git clone https://github.com/attention-transformer/Orbitone.git
+Set-Location Orbitone
+npm ci
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r tools/requirements.txt
+.\.venv\Scripts\python.exe tools/fetch-models.py
+npm run build
+```
+
+其他系统使用虚拟环境中的 `.venv/bin/python`。如果机器只安装了 Python 启动器，可以用 `py -3.12 -m venv .venv`。以上命令在项目根目录执行。首次准备需访问 npm、Python 软件源和 Hugging Face。
+
+- [fetch-models.py](../tools/fetch-models.py) 与 [quartet.json](../tools/quartet.json) 固定两份双轨 ONNX、四份四轨 ONNX 和一份 Apollo 原始权重。脚本按 SHA-256 核验后转换 Apollo。缓存放在 `work/models/`。已有七份原始输入时可加 `--offline`。只有离线网页中的分片无法直接代替这些构建输入。
+- 若参数校验失败，检查报错中指定的文件。保留异常文件用于排查，将其移出缓存后再重新获取。不要把预期摘要改成失败文件的摘要。
+- 预计算的双耳滤波器与字体子集已随源码提交。需要更新时在虚拟环境中分别运行 `python tools/fetch-models.py --hrtf`、`python tools/prepare-type.py`。前者还会取得并校验 MIT KEMAR 原始测量。
+- [bundle.mjs](../tools/bundle.mjs) 打包页面、音频工作线程、推理引擎和兼容解码器。[build.mjs](../tools/build.mjs) 把 [离线手册](../OFFLINE.md) 作为离线包内的 README，避免引用 GitHub 专用截图。源码首页和离线说明分开维护。
+
+## 启动与修改
+
+打开 `dist/Orbitone/index.html`。也可以执行 `npm start` 后打开 [http://127.0.0.1:48327/](http://127.0.0.1:48327/)。服务仅监听本机回环地址。`npm run dev` 会先构建再启动服务。更新代码后重新运行 `npm run build` 并刷新。
+
+文件入口和本机服务使用不同的浏览器存储。验证数据迁移时请保持入口一致，使用隔离配置。需要单独输出测试构建时可以指定 `ORBITONE_BUILD_DIR`。发布脚本读取默认的 `dist/Orbitone/` 及 `dist/.orbit-packs.json`。
+
+| 想修改的行为 | 建议先读 |
+| --- | --- |
+| 从操作到自动制作 | [app.ts](../src/app.ts) → [session.ts](../src/session.ts) → [production.ts](../src/production.ts) → [balance.ts](../src/balance.ts) |
+| 分离、修复与设备回退 | [jobs.ts](../src/jobs.ts) → [ai-worker.ts](../src/ai-worker.ts) |
+| 每轨位置和运动 | [stage.ts](../src/stage.ts)、[map.ts](../src/map.ts)、[spatial.ts](../src/spatial.ts) |
+| 实时播放与离线混音一致性 | [worklet.ts](../src/worklet.ts)、[export-worker.ts](../src/export-worker.ts) 共用 [dsp.ts](../src/dsp.ts) 和 [stage-bus.ts](../src/stage-bus.ts) |
+| 导入、保存和恢复 | [imports.ts](../src/imports.ts)、[library.ts](../src/library.ts)、[prepare.ts](../src/prepare.ts) |
+
+混音的音量和静音要写入成品，监听音量和原声对比只影响试听。试听推荐在「采用」之前应能完整恢复。后台结果不能覆盖用户后来的编辑。调整这些逻辑时请读 [HANDOVER.md](../HANDOVER.md) 里的时序和音频缓冲区说明。
+
+## 从快到慢做回归
+
+**基础验证** 可先跑类型与信号测试。若只需这组检查，安装 npm 依赖后即可执行。
+
+```powershell
+npm run typecheck
+npm test
+node tests/bench-stage.mjs
+```
+
+**浏览器验证** 在完整构建后执行。浏览器查找顺序为 `ORBITONE_BROWSER`、Windows 常见的 Chrome 或 Edge 位置、Playwright 自带的 Chromium。若系统未安装合适的浏览器，可运行 `npx playwright install chromium`。需要改测另一个解压目录时，为支持该选项的脚本指定 `ORBITONE_URL`，值为指向 `index.html` 的完整 file URL。
+
+```powershell
+npm run qa
+npm run qa:edits
+npm run qa:ui
+npm run qa:studio
+node tests/portable.mjs
+```
+
+**模型与成品验证** 使用本机 FFmpeg、支持 WebGPU 的浏览器和可用内存。`qa:four` 要分别走 WebGPU 和 CPU，两种后端都需可用。无 GPU 设备上的常规播放和立体声输出可以独立检查。
+
+```powershell
+npm run qa:audio
+npm run qa:four
+.\.venv\Scripts\python.exe tests/quality.py
+node tests/print.mjs
+npm run qa:soak:stage
+```
+
+- 浏览器检查会在 `qa/` 生成临时素材和下载结果。默认测试用 [fixtures.mjs](../tests/fixtures.mjs) 从两首内置器乐生成，缺少独立朗读参考时跳过该项信噪比对照。公开版可验证干轨帧数、求和、峰值及后端一致性。历史朗读数值不能由纯器乐重现。
+- `tests/print.mjs` 包含 212 秒四轨整曲和 422 秒立体声整曲。`qa:soak:stage` 是 30 分钟连续交互回归。性能测试尽量串行运行，记录浏览器版本、负载和实际后端。
+- 旧工程升级用例需要对应的本地旧版。仓库从 2.0 起保留 Git 历史。没有旧版快照时，请区分本版重载与跨版本升级。
+- 对于完整音频回归、异常注入、Windows 内存采样与更多参数，参见 [接手清单](../HANDOVER.md#交付检查)。
+
+## 打包与校验
+
+按默认路径构建后，运行以下命令。发布脚本会核对模型清单与分片摘要，以文件白名单生成两个 ZIP，逐个读回检查，并将离线版解压到测试目录。
+
+```powershell
+.\.venv\Scripts\python.exe tools/release.py --test-copy
+Get-Content -Encoding utf8 dist/SHA256SUMS.txt
+Get-FileHash -Algorithm SHA256 dist/Orbitone-离线完整版.zip
+```
+
+| 文件 | 内容 |
+| --- | --- |
+| `dist/Orbitone-离线完整版.zip` | 页面、离线模型、使用说明、第三方许可。可直接分发。 |
+| `dist/Orbitone-源码.zip` | 应用与构建源码、测试、示例、文档和截图。重建时另取依赖及模型。 |
+| `dist/SHA256SUMS.txt` | 本次打包所得的两个压缩文件摘要。 |
+
+GitHub 的发布附件使用带版本号的英文文件名。验证下载时，将 `Get-FileHash .\Orbitone-2.0.0-offline.zip -Algorithm SHA256` 的输出与 [发布校验表](https://github.com/attention-transformer/Orbitone/releases/download/v2.0.0/SHA256SUMS.txt) 的对应行比较。GitHub 自动生成的源码归档有自己的目录前缀。重建的 ZIP 也可能因时间戳或压缩器不同而有不同摘要，应另核对解压后的文件内容。
+
+构建依赖的版本在 [package-lock.json](../package-lock.json) 中固定。浏览器兼容解码器使用 [ffmpeg.wasm](https://github.com/ffmpegwasm/ffmpeg.wasm) 的 [单线程核心 0.12.10](https://www.npmjs.com/package/@ffmpeg/core/v/0.12.10)，MP3 编码使用 [lamejs 的对应修订](https://github.com/shijinyu/lamejs/tree/1fb0ef5fa177413107e2e107d054a9b994e3f79c)。项目的加载与封装代码见 [tools/bundle.mjs](../tools/bundle.mjs) 和 [src/mp3.ts](../src/mp3.ts)。打包时保留 [第三方声明](../THIRD-PARTY.md)、`licenses/` 和 `tools/resona/LICENSE`，并检查构建生成的 `licenses/INDEX.txt`。
