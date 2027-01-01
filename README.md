@@ -8,6 +8,7 @@
 <p align="center">
   <a href="https://attention-transformer.github.io/Orbitone/#duo"><strong>试听双曲环绕</strong></a> &nbsp; · &nbsp;
   <a href="https://attention-transformer.github.io/Orbitone/">打开完整工作台</a> &nbsp; · &nbsp;
+  <a href="https://github.com/attention-transformer/Orbitone/releases/download/v2.1.0/Orbitone-2.1.0-offline.zip">下载 2.1 离线包</a> &nbsp; · &nbsp;
   <a href="docs/guide.md">图文教程</a> &nbsp; · &nbsp;
   <a href="docs/optimization.md">优化与实测</a> &nbsp; · &nbsp;
   <a href="CHANGELOG.md">更新记录</a>
@@ -47,11 +48,13 @@
 
 播放与调速无需加载 AI 模型。首次四轨制作会按需加载约 **78 MB** 模型与推理引擎，建议使用 Wi-Fi 并保持页面打开。音频分析、混音和导出均在本机完成。[手机操作与常见问题](docs/guide.md)
 
-**电脑离线用**　已发布的 2.0 离线包保留单曲和多轨功能。双曲环绕请打开上方 2.1 网页，或按[开发指南](docs/development.md)构建当前源码。下载 [2.0 完整离线包 · 198 MiB](https://github.com/attention-transformer/Orbitone/releases/download/v2.0.0/Orbitone-2.0.0-offline.zip)，完整解压后用桌面 Chrome 或 Edge 打开 `Orbitone/index.html`。保留同级的 `models/` 文件夹。GitHub 的 **Code → Download ZIP** 和 **Source code** 提供开发源码。
+**电脑离线用**　[下载 Orbitone 2.1.0 完整离线包 · 约 198 MiB](https://github.com/attention-transformer/Orbitone/releases/download/v2.1.0/Orbitone-2.1.0-offline.zip)，全部解压后用桌面 Chrome 或 Edge 打开 `Orbitone/index.html`。双曲环绕、两首示例曲和本机 AI 模型已包含在内，首次启动也能断网。保留同级 `models/` 文件夹。升级前请另存成品并保留原音频。[发布说明与校验值](https://github.com/attention-transformer/Orbitone/releases/tag/v2.1.0) · [旧版 2.0](https://github.com/attention-transformer/Orbitone/releases/tag/v2.0.0)
+
+GitHub 的 **Code → Download ZIP** 和 **Source code** 是开发源码。直接使用请选附件 `Orbitone-2.1.0-offline.zip`。
 
 ## 先听同一段的三种处理
 
-四个文件都截取自 *Solar Drift* 的同一段 20 秒。戴立体声耳机听，先关闭设备上的其他空间音效。
+以下沿用 2.0 发布的试听文件。四个文件都截取自 *Solar Drift* 的同一段 20 秒。戴立体声耳机听，先关闭设备上的其他空间音效。
 
 | 版本 | 下载试听 | 建议关注 |
 | --- | --- | --- |
@@ -93,6 +96,6 @@ npm run build
 
 网页版运行 `npm run build:pages` 和 `npm run preview:pages`，再打开 [项目路径预览](http://127.0.0.1:48328/Orbitone/)。离线版可打开 `dist/Orbitone/index.html`，或运行 `npm start` 后访问 [本机工作台](http://127.0.0.1:48327/)。`npm test` 运行信号处理和状态测试。构建网页版后可用 `npm run qa:duo` 检查触摸、两曲换位以及四种导出格式，需有 FFmpeg。完整构建、浏览器验收和打包流程见 [开发指南](docs/development.md)。
 
-[使用手册](OFFLINE.md) · [架构与回归清单](HANDOVER.md) · [组件、模型与素材来源](THIRD-PARTY.md) · [发布文件校验值](https://github.com/attention-transformer/Orbitone/releases/download/v2.0.0/SHA256SUMS.txt)
+[使用手册](OFFLINE.md) · [架构与回归清单](HANDOVER.md) · [组件、模型与素材来源](THIRD-PARTY.md) · [2.1 离线包校验值](https://github.com/attention-transformer/Orbitone/releases/download/v2.1.0/SHA256SUMS.txt)
 
 第三方代码、模型、测量数据和字体各自沿用原许可。仓库未为项目自有部分另行指定统一的开源许可证。

@@ -1,6 +1,6 @@
 # 用 Orbitone 做第一段空间混音
 
-[打开网页版](https://attention-transformer.github.io/Orbitone/) · [返回首页](../README.md) · [下载 2.0 离线包](https://github.com/attention-transformer/Orbitone/releases/download/v2.0.0/Orbitone-2.0.0-offline.zip) · [完整手册](../OFFLINE.md) · [实测记录](optimization.md)
+[打开网页版](https://attention-transformer.github.io/Orbitone/) · [返回首页](../README.md) · [下载 2.1 离线包](https://github.com/attention-transformer/Orbitone/releases/download/v2.1.0/Orbitone-2.1.0-offline.zip) · [完整手册](../OFFLINE.md) · [实测记录](optimization.md)
 
 有一副普通立体声耳机就可以开始。先调低音量，暂停耳机或系统自带的二次空间处理，方便听清变化。
 
@@ -52,7 +52,7 @@
 
 **手机或电脑**　[点这里打开工作台](https://attention-transformer.github.io/Orbitone/)，无需下载或解压。手机建议使用系统浏览器。在聊天软件里打不开或选不了文件时，点右上角菜单，选择「在浏览器中打开」。试听曲还在加载时也能点顶部的 **＋ 导入**。
 
-**需要离线使用**　已发布的 2.0 版提供单曲和多轨混音。双曲功能请使用当前网页版或用 2.1 源码自行构建。电脑可下载 `-offline.zip` 结尾的发布包，完整解压后用 Chrome 或 Edge 打开 `Orbitone/index.html`。网页与 `models` 文件夹要放在一起。
+**需要离线使用**　电脑可[下载 2.1 完整离线包](https://github.com/attention-transformer/Orbitone/releases/download/v2.1.0/Orbitone-2.1.0-offline.zip)，完整解压后用 Chrome 或 Edge 打开 `Orbitone/index.html`。网页与 `models/` 文件夹要放在一起。点 **双曲环绕 → 一起播放** 即可试听，无需联网。升级前请[备份并阅读本地曲库说明](../OFFLINE.md#第一次使用)。
 
 ![工作台首屏，波形上的金色范围就是本次制作选段](images/workspace.png)
 

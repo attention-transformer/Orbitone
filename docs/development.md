@@ -2,7 +2,7 @@
 
 [项目首页](../README.md) · [接手与回归清单](../HANDOVER.md) · [优化实测](optimization.md) · [依赖和许可](../THIRD-PARTY.md)
 
-想直接听歌可以 [打开网页版](https://attention-transformer.github.io/Orbitone/) 或 [下载离线包](https://github.com/attention-transformer/Orbitone/releases/download/v2.0.0/Orbitone-2.0.0-offline.zip)。下文用于修改 TypeScript、重新打包、复测音频与定位问题。
+想直接听歌可以 [打开网页版](https://attention-transformer.github.io/Orbitone/) 或 [下载离线包](https://github.com/attention-transformer/Orbitone/releases/download/v2.1.0/Orbitone-2.1.0-offline.zip)。下文用于修改 TypeScript、重新打包、复测音频与定位问题。
 
 ## 准备环境
 
@@ -129,6 +129,6 @@ Get-FileHash -Algorithm SHA256 dist/Orbitone-离线完整版.zip
 | `dist/Orbitone-源码.zip` | 应用与构建源码、测试、示例、文档和截图。重建时另取依赖及模型。 |
 | `dist/SHA256SUMS.txt` | 本次打包所得的两个压缩文件摘要。 |
 
-GitHub 的发布附件使用带版本号的英文文件名。验证下载时，将 `Get-FileHash .\Orbitone-2.0.0-offline.zip -Algorithm SHA256` 的输出与 [发布校验表](https://github.com/attention-transformer/Orbitone/releases/download/v2.0.0/SHA256SUMS.txt) 的对应行比较。GitHub 自动生成的源码归档有自己的目录前缀。重建的 ZIP 也可能因时间戳或压缩器不同而有不同摘要，应另核对解压后的文件内容。
+GitHub 的发布附件使用带版本号的英文文件名。发布时复制校验过的离线 ZIP，按附件名称生成单独的 `SHA256SUMS.txt`。本地两份 ZIP 的校验表仍使用构建目录里的中文文件名。验证下载时，将 `Get-FileHash .\Orbitone-2.1.0-offline.zip -Algorithm SHA256` 的输出与 [发布校验表](https://github.com/attention-transformer/Orbitone/releases/download/v2.1.0/SHA256SUMS.txt) 的对应行比较。GitHub 自动生成的源码归档有自己的目录前缀。重建的 ZIP 也可能因时间戳或压缩器不同而有不同摘要，应另核对解压后的文件内容。
 
 构建依赖的版本在 [package-lock.json](../package-lock.json) 中固定。浏览器兼容解码器使用 [ffmpeg.wasm](https://github.com/ffmpegwasm/ffmpeg.wasm) 的 [单线程核心 0.12.10](https://www.npmjs.com/package/@ffmpeg/core/v/0.12.10)，MP3 编码使用 [lamejs 的对应修订](https://github.com/shijinyu/lamejs/tree/1fb0ef5fa177413107e2e107d054a9b994e3f79c)。项目的加载与封装代码见 [tools/bundle.mjs](../tools/bundle.mjs) 和 [src/mp3.ts](../src/mp3.ts)。打包时保留 [第三方声明](../THIRD-PARTY.md)、`licenses/` 和 `tools/resona/LICENSE`，并检查构建生成的 `licenses/INDEX.txt`。

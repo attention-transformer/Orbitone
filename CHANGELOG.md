@@ -10,7 +10,7 @@
 - 新增左右交替、双星环绕、反向交错和自由轨迹。可实时设 1–32 秒一轮，改变方向与左右分离程度，或分别给两首歌描画路径。
 - 支持自定时长的 FLAC、两种位深的 WAV 及 MP3 导出。试听和导出使用相同的空间混音器，循环不需要提前复制整段音频。
 - 移动端支持点按、手绘、撤销和双文件选择。修复了手绘后第一次点按无响应、播放指针撑宽面板，以及调整已暂停轨道的边界时意外恢复播放的问题。
-- [使用教程](docs/guide.md#双曲环绕) · [音频和触控验证](docs/optimization.md#双曲环绕实测) · [开发与复测](docs/development.md)。本次更新发布至源码和网页版，历史离线附件仍保留 2.0.0。
+- [使用教程](docs/guide.md#双曲环绕) · [音频和触控验证](docs/optimization.md#双曲环绕实测) · [开发与复测](docs/development.md)。同时提供[完整离线包](https://github.com/attention-transformer/Orbitone/releases/download/v2.1.0/Orbitone-2.1.0-offline.zip)和[发布说明及 SHA-256 校验值](https://github.com/attention-transformer/Orbitone/releases/tag/v2.1.0)，保留 2.0.0 的历史附件。
 
 ## [GitHub Pages 网页版](https://attention-transformer.github.io/Orbitone/) · 2027-01-01
 
