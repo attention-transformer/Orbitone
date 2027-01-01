@@ -1,4 +1,4 @@
-# Orbitone 2.0 · 空间音乐工作台
+# Orbitone 2.1 · 空间音乐工作台
 
 在自己的电脑上选择音乐、试听双耳环绕、制作片段并导出。网页不依赖在线服务。
 
@@ -9,6 +9,13 @@
 **在本机工作区中**　双击 `dist/Orbitone/index.html`。根目录中的 `index.html` 也能跳到同一版。无需安装环境，构建和测试说明仅供改代码时参考。
 
 首次打开会选中原创试听曲 **Solar Drift** 的 00:20–00:40。请戴上立体声耳机，先调低音量再按播放。点击耳机图标可分别测试左右耳。按 **B** 切换原声和效果。另有 **Still Harbor** 可在音乐库中试听。两段均为原创器乐示例，未附带第三方流行歌曲。
+
+## 双曲环绕
+
+1. 点耳机图下的 **双曲环绕**，戴上耳机，点 **一起播放**。默认 A 从左、B 从右开始。点 **换歌** 换一首，或一次选两首。电脑也能把文件拖到任一轨。
+2. 两条波形可分别拖选或输入起止时间。每条轨分别控制音量、暂停、循环和静音。底部回到起点可重新对齐两段。
+3. **左右交替** 走前方，**双星环绕** 保持相对，**反向交错** 在前后交会。三者每半轮换边，运动周期可设 1–32 秒。**自由轨迹** 让 A、B 各选方向、周期和路线，也可拖画或记录 2–8 个点。
+4. 点 **导出**，设置时长和格式，再点 **保存**。从两段起点开始混音。单独暂停只影响试听，想去掉一轨请静音。至少有一轨可听且循环时，最长可导出 30 分钟。关闭面板会停止试听和当前导出。
 
 ## 一键制作与试听
 
@@ -80,6 +87,7 @@ npm run build
 
 - `src/dsp.ts` 和 `src/model.ts` 负责双耳滤波、均衡、延迟、轨迹和采样级选区。AudioWorklet 与离线导出共用这一条音频链。
 - `src/session.ts`、`src/production.ts`、`src/balance.ts` 负责从音源判断到成品回读。`src/stage.ts` 定义轨道和路线。`src/stage-bus.ts`、`src/spatial.ts` 完成空间渲染。`src/soundstage.ts`、`src/stage-view.ts` 和 `src/map.ts` 是混音面板及其交互。
+- `src/duo-studio.ts` 管理双曲编辑。`src/duo.ts` 和 `src/duo-dsp.ts` 在试听与导出时复用轨迹与混音逻辑。
 - `src/beat.ts`、`src/analysis.ts` 实现节拍和重复段估计。`src/ai-worker.ts`、`src/jobs.ts` 运行本地模型。
 - `src/export-worker.ts`、`src/mp3.ts` 负责输出和编解码标记。`src/library.ts` 管理本地数据。
 - 接手说明与回归矩阵在源码包的 `HANDOVER.md`。`npm run typecheck`、`npm test` 验证类型和信号处理。`npm run qa`、`npm run qa:edits`、`npm run qa:ui`、`npm run qa:audio` 检查网页。浏览器测试默认寻找 Windows Chrome、Edge 或 Playwright 浏览器，亦可指定 ORBITONE_BROWSER。

@@ -2,6 +2,7 @@ import {site} from './site'
 import {arrange,drySum,mixedStage} from './stage'
 import {prepareAudio} from './prepare'
 import {Production} from './session'
+import {DuoStudio} from './duo-studio'
 import {Soundstage} from './soundstage'
 import {Audition} from './audition'
 import {importFiles} from './imports'
@@ -46,6 +47,7 @@ export class Studio {
   tasks=new Tasks(this)
   production=new Production(this)
   soundstage=new Soundstage(this)
+  duo=new DuoStudio(this)
   edits=new Edits()
   audition=new Audition(this)
   private preview?:{settings:Settings,bypass:boolean,position:number}
@@ -85,12 +87,13 @@ export class Studio {
     if(!await this.load(selected,false,true) && !selected.demo)await this.load(this.library.items.find(t=>t.id==='solar')!)
     if(!this.library.saved)toast('浏览器未开放本地存储，导入内容仅在当前页面有效。',false,5400)
     document.fonts.ready.then(()=>this.timeline.prepare())
+    if(location.hash==='#duo'&&this.ready&&!dialogPage())this.duo.open()
   }
   loading(value:boolean,text='正在分析音频'){
     this.busy=value;setText('loadingText',text)
     visible('loading',value)
     if(site)visible('demoRetry',!value&&!this.ready&&!this.importing)
-    for(const key of ['play','produce','export','previous','next'])disabled(key,value||!this.ready)
+    for(const key of ['play','produce','export','previous','next','duo'])disabled(key,value||!this.ready)
     $('inspector').inert=value||!this.ready
     $('loading').setAttribute('aria-busy',String(value))
   }
@@ -568,6 +571,8 @@ export class Studio {
     bind('cw',()=>this.change({reverse:false,spatial:true}));bind('ccw',()=>this.change({reverse:true,spatial:true}))
     bind('lockSides',()=>this.change(this.s.mode==='fixed'?{mode:'cross'}:{mode:'fixed',spatial:true}))
     bind('viewSwitch',()=>this.field.toggle())
+    bind('duo',()=>this.duo.open())
+    window.addEventListener('hashchange',()=>{if(location.hash==='#duo'&&this.ready&&!dialogPage())this.duo.open()})
     bind('expand',()=>this.immersive())
     bind('import',()=>field('files').click())
     if(site){
@@ -620,7 +625,9 @@ export class Studio {
       else if(this.ready){this.drawSoon(true,true);this.updateLyrics(true)}
     })
     if('mediaSession' in navigator){
-      const register=(type:MediaSessionAction,f:MediaSessionActionHandler)=>{try{navigator.mediaSession.setActionHandler(type,f)}catch{}}
+      const register=(type:MediaSessionAction,f:MediaSessionActionHandler)=>{
+        try{navigator.mediaSession.setActionHandler(type,d=>{if(dialogPage()==='duo')this.duo.media(type);else f(d)})}catch{}
+      }
       register('play',()=>void this.engine.play().catch(problem));register('pause',()=>this.engine.pause())
       register('previoustrack',()=>void this.step(-1));register('nexttrack',()=>void this.step(1))
       register('seekto',d=>this.seek(d.seekTime??0))

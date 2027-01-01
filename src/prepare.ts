@@ -21,6 +21,24 @@ const pause=()=>new Promise<void>(resolve=>{
   port2.postMessage(1)
 })
 
+// Some sources go straight to the mixer without an analysis worker.
+// Validate decoded channels in short batches so switching files stays responsive.
+export async function sanitizeAudio(pcm:Stereo,signal:AbortSignal){
+  signal.throwIfAborted()
+  let at=performance.now()
+  for(const c of new Set(pcm)){
+    for(let i=0;i<c.length;i+=262144){
+      const end=Math.min(c.length,i+262144)
+      for(let j=i;j<end;j++)if(!Number.isFinite(c[j]))c[j]=0
+      if(performance.now()-at>=4){
+        await pause()
+        signal.throwIfAborted()
+        at=performance.now()
+      }
+    }
+  }
+}
+
 // A full four-stem mix can otherwise copy 0.5+ GB synchronously between
 // closing the progress window and painting the result. Reuse the copy made
 // by the analysis worker when restoring a saved project.

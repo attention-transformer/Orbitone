@@ -18,7 +18,7 @@ export function stemSample(st:StageAudio,i:number,c:number,f:number,main:number)
   return i===0?main:parts[i-1][c][f]||0
 }
 
-class Emitter {
+export class Emitter {
   private ear:Sphere
   private position=point()
   private low=0
@@ -80,6 +80,9 @@ class Emitter {
     // A mild distance law keeps distant performers audible and the near
     // field under control. High-frequency rolloff grows with distance.
     pos.dist=Math.max(.5,Math.min(4,pos.dist*s.distance/1.4))
+    this.aimAt(pos,steps)
+  }
+  aimAt(pos:typeof this.position,steps:number){
     this.ear.aim(pos,steps)
     const gain=1.04*Math.sqrt(2.8/(1.4+pos.dist))
     const hf=1-.112*Math.max(0,pos.dist-.9)

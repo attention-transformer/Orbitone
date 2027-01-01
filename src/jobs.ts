@@ -1,5 +1,7 @@
 import { type AudioData, type Mix, type Stats, type Stereo, buffers, exportWindow, refillWindow } from './model'
 import {offsets} from './stage'
+import {sides,type DuoPlan,type Pair} from './duo'
+import {prepareAudio} from './prepare'
 import {makeWorker} from './engine'
 import {readLocal} from './packed'
 import {site} from './site'
@@ -91,11 +93,33 @@ export async function runModel(kind:Model,pcm:Stereo,sr:number,signal:AbortSigna
   signal.throwIfAborted()
   return out
 }
+const renderer=(format:Format)=>format==='flac'?(site?ORBIT_FLAC:ORBIT_FLAC+'\n;\n'+ORBIT_RENDER):ORBIT_RENDER
+
+// Loop the selected source frames inside the worker, never allocate a tiled
+// copy. A 15-second export must not transfer both 30-minute originals.
+export async function renderDuo(input:Pair<Stereo>,settings:DuoPlan,rate:number,duration:number,format:Format,signal:AbortSignal,report:Report){
+  const plan=structuredClone(settings),frames=Math.round(duration*rate)
+  const sources:Pair<Stereo>=[input[0],input[1]]
+  const transfer:Transferable[]=[]
+  for(const i of sides){
+    signal.throwIfAborted()
+    const p=plan.tracks[i],start=Math.round(p.start*rate)
+    const end=Math.min(start+frames,Math.round(p.end*rate))
+    const [l,r]=input[i],left=l.subarray(start,end)
+    const main:Stereo=[left,l===r?left:r.subarray(start,end)]
+    const data=await prepareAudio({kind:'original',main,rate},signal)
+    sources[i]=data.main
+    transfer.push(...buffers(data))
+    p.start=0;p.end=left.length/rate
+  }
+  return work<{blob:Blob,peak:number}>(renderer(format),{duo:true,format,rate,frames,sources,plan},transfer,signal,report)
+}
+
 export async function renderFile(input:AudioData,settings:Mix,stats:Stats,format:Format,from:number,to:number,output:Output,signal:AbortSignal,report:Report,cycles=1,softEdges=false,protect=true,trim=1,meter=false){
   signal.throwIfAborted()
   const shifts=input.stage&&offsets(input.stage,settings.stage,input.rate)
   const music=exportWindow(input,from,to,output==='mix'&&cycles===1,cycles===1,shifts)
-  const code=format==='flac'?(site?ORBIT_FLAC:ORBIT_FLAC+'\n;\n'+ORBIT_RENDER):ORBIT_RENDER
+  const code=renderer(format)
   const transfer:Transferable[]=buffers(music)
   const pipe=music.endFrame?new MessageChannel():undefined
   if(pipe){

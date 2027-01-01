@@ -3,20 +3,41 @@
 </p>
 
 <h1 align="center">Orbitone</h1>
-<p align="center"><strong>空间音乐工作台</strong><br>戴上耳机，让人声停在前方，让伴奏绕着你移动。</p>
+<p align="center"><strong>戴上耳机，让两首歌在左右耳之间换位。</strong><br>在手机或电脑的浏览器里选段、混音，导出自己的双耳空间音频。</p>
 
 <p align="center">
-  <a href="https://attention-transformer.github.io/Orbitone/"><strong>直接打开网页版 · 手机 / 电脑</strong></a> &nbsp; · &nbsp;
+  <a href="https://attention-transformer.github.io/Orbitone/#duo"><strong>试听双曲环绕</strong></a> &nbsp; · &nbsp;
+  <a href="https://attention-transformer.github.io/Orbitone/">打开完整工作台</a> &nbsp; · &nbsp;
   <a href="docs/guide.md">图文教程</a> &nbsp; · &nbsp;
   <a href="docs/optimization.md">优化与实测</a> &nbsp; · &nbsp;
   <a href="CHANGELOG.md">更新记录</a>
 </p>
 
+[![双曲环绕，琥珀色的 A 曲与蓝色的 B 曲分别拥有独立波形、选段与音量，左侧显示它们相对于耳机的位置](docs/images/duo.png)](https://attention-transformer.github.io/Orbitone/#duo)
+
+## 2.1 新增双曲环绕
+
+**[点这里直接试听](https://attention-transformer.github.io/Orbitone/#duo)**。戴上立体声耳机，调低音量，点 **一起播放**。首次打开用两段原创器乐演示。*Solar Drift* 从左边开始，*Still Harbor* 从右边开始。默认 **双星环绕**，8 秒转一圈，每 4 秒交换左右。试听和混音无需登录或加载分轨模型。
+
+1. 点 A 的 **换歌**，一次选两首本地音频。也可以分别换歌，或点书架图标从音乐库选曲。
+2. 在上下两条波形分别拖出一段，或点时间框输入秒数。每首歌都能单独试听、调音量、静音、开关 **循环**。
+3. 选一种运动方式，把 **运动周期** 调到 4 秒，听两首歌每 2 秒换边。周期只改变空间移动速度，歌曲保持原速。
+4. 点 **导出**，填成品时长、选格式，点 **保存**。两轨都会从自己的选段起点开始。要让某一轨不进成品，请将它静音。
+
+| 模式 | 耳机里的运动 | 可以先这样试 |
+| --- | --- | --- |
+| 左右交替 | 两首歌从前方往返，轮流来到左右耳 | 4 秒一轮，听清交接 |
+| 双星环绕 | 两首歌始终在头部两侧的相对位置，同向绕行 | 8 秒一圈，分辨前后 |
+| 反向交错 | 两首歌反向绕行，一前一后两次交会 | 12 秒一圈，跟住其中一首 |
+| 自由轨迹 | A、B 各设路线、方向和周期，也可以手绘 | A 定在正前方，B 每 10 秒绕一圈 |
+
+<p align="center"><a href="https://attention-transformer.github.io/Orbitone/#duo"><img src="docs/images/open-duo.png" width="180" height="180" alt="扫码打开双曲环绕"></a><br><sub>手机扫码，点「一起播放」</sub></p>
+
+**这次优化了什么**　两首歌各自计算播放位置，短选段回到起点时，另一首歌和空间运动继续前进。试听和导出共用同一套轨迹算法。手机支持手指描线、细调选段和放大字体。导出只复制所需片段，循环在后台逐段计算。[两首歌的完整操作示例](docs/guide.md#双曲环绕) · [回读成品与验证方法](docs/optimization.md#双曲环绕实测)
+
+## 用一首歌做空间混音
+
 ![Orbitone 工作台，金色选区标出 00:20 至 00:40，右侧可调整旋转速度、强度、距离和混响](docs/images/workspace.png)
-
-Orbitone 在浏览器里处理本地音频。导入一首歌，选好副歌，点 **一键制作**，就能听到按节拍移动的耳机混音。可以保留整首歌，只让副歌开启环绕，也可以把这段循环导出。
-
-## 第一次打开
 
 1. **[打开 Orbitone](https://attention-transformer.github.io/Orbitone/)**，或用手机扫码。无需登录、安装或解压。建议直接用系统浏览器打开。
 2. 戴好耳机，调低音量，点 **▶**。首次打开已选好原创试听曲 *Solar Drift* 的第 20 至 40 秒。点 **原声 / 效果** 对比，在 **旋转速度** 调节每圈秒数。
@@ -26,7 +47,7 @@ Orbitone 在浏览器里处理本地音频。导入一首歌，选好副歌，�
 
 播放与调速无需加载 AI 模型。首次四轨制作会按需加载约 **78 MB** 模型与推理引擎，建议使用 Wi-Fi 并保持页面打开。音频分析、混音和导出均在本机完成。[手机操作与常见问题](docs/guide.md)
 
-**电脑离线用**　下载 [2.0 完整离线包 · 198 MiB](https://github.com/attention-transformer/Orbitone/releases/download/v2.0.0/Orbitone-2.0.0-offline.zip)，完整解压后用桌面 Chrome 或 Edge 打开 `Orbitone/index.html`。保留同级的 `models/` 文件夹。GitHub 的 **Code → Download ZIP** 和 **Source code** 提供开发源码。
+**电脑离线用**　已发布的 2.0 离线包保留单曲和多轨功能。双曲环绕请打开上方 2.1 网页，或按[开发指南](docs/development.md)构建当前源码。下载 [2.0 完整离线包 · 198 MiB](https://github.com/attention-transformer/Orbitone/releases/download/v2.0.0/Orbitone-2.0.0-offline.zip)，完整解压后用桌面 Chrome 或 Edge 打开 `Orbitone/index.html`。保留同级的 `models/` 文件夹。GitHub 的 **Code → Download ZIP** 和 **Source code** 提供开发源码。
 
 ## 先听同一段的三种处理
 
@@ -43,6 +64,7 @@ Orbitone 在浏览器里处理本地音频。导入一首歌，选好副歌，�
 | 想做什么 | 从这里开始 |
 | --- | --- |
 | 只让副歌环绕 | **导入音频 → 试听推荐 → 采用**，关闭片段循环，保留 A–B 选区，选 **导出 → 整曲**。 |
+| 两首歌各设一段，循环换边 | 打开 [双曲环绕](https://attention-transformer.github.io/Orbitone/#duo)，分别选段后点 **一起播放**。 |
 | 在左右耳之间来回移动 | 选 **左右往返**。两路声音互换位置用 **双轨交叉**。周期可设 1–32 秒，也可跟拍。 |
 | 让人声靠前，伴奏绕头 | **双轨混音 → AI 分离四轨**。给人声定点，开启低频居中，给其他乐器设置路线。 |
 | 混合自己的录音 | 添加独立音轨，最多 6 轨。每轨可单独设置起点、音量、均衡、混响、位置和速度。 |
@@ -69,7 +91,7 @@ python -m venv .venv
 npm run build
 ```
 
-网页版运行 `npm run build:pages` 和 `npm run preview:pages`，再打开 [项目路径预览](http://127.0.0.1:48328/Orbitone/)。离线版可打开 `dist/Orbitone/index.html`，或运行 `npm start` 后访问 [本机工作台](http://127.0.0.1:48327/)。`npm test` 运行信号处理和状态测试。完整构建、浏览器验收和打包流程见 [开发指南](docs/development.md)。
+网页版运行 `npm run build:pages` 和 `npm run preview:pages`，再打开 [项目路径预览](http://127.0.0.1:48328/Orbitone/)。离线版可打开 `dist/Orbitone/index.html`，或运行 `npm start` 后访问 [本机工作台](http://127.0.0.1:48327/)。`npm test` 运行信号处理和状态测试。构建网页版后可用 `npm run qa:duo` 检查触摸、两曲换位以及四种导出格式，需有 FFmpeg。完整构建、浏览器验收和打包流程见 [开发指南](docs/development.md)。
 
 [使用手册](OFFLINE.md) · [架构与回归清单](HANDOVER.md) · [组件、模型与素材来源](THIRD-PARTY.md) · [发布文件校验值](https://github.com/attention-transformer/Orbitone/releases/download/v2.0.0/SHA256SUMS.txt)
 

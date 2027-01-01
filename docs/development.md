@@ -47,6 +47,7 @@ npm run build
 
 ```powershell
 npm run build:pages
+npm run qa:duo
 npm run qa:pages
 npm run preview:pages
 ```
@@ -56,15 +57,23 @@ npm run preview:pages
 - [pages.mjs](../tools/pages.mjs) 将试听曲、字体、推理线程、编码器与模型拆开。模型原始块最大 4 MiB，压缩后独立命名。启动阶段不拉取分轨、修复或导出模型。
 - [site.ts](../src/site.ts) 核对每个模型分片的 SHA-256，重试失败的请求，尽量复用浏览器中校验通过的缓存。首次四轨模型与推理引擎合计约 78 MB，另有页面、试听曲、推理和编码脚本。清除站点数据可能需要重新加载组件，也可能清掉曲库。
 - [production.ts](../src/production.ts) 对触屏设备的选段制作缩小分轨输入，前后各留最多一秒。手动四轨分离和整曲制作仍处理整曲。离线版本保留原有模型读取路径。
+- [双曲模式浏览器测试](../tests/duo.mjs) 用程序生成两份带选区外标记的 WAV。浏览器分别操作触屏和桌面界面后，FFmpeg 读取实际导出的文件，检查时间、左右换位、短轨循环、长轨停止和越界信号。默认启动临时预览服务。可加 `--mobile-only` 或 `--desktop-only`。报告在 `qa/duo/local/checks.json`，公开站点报告在 `qa/duo/live/`。设置 `DUO_SUITE` 可改用另一组输出目录。
+- 用 `node tests/bench-duo.mjs` 单独复测四种模式的运算耗时。它不依赖浏览器或已构建的网页。以 48 kHz 生成两首长度相同、选段不同的立体声测试信号，只计量混音器处理 128 帧的时间。
 - [pages.mjs 浏览器测试](../tests/pages.mjs) 启动临时预览服务，检查手机与桌面播放、调速、一键制作、FLAC 文件头、多轨独听与撤销、本地曲库恢复。仅本机测试会模拟加载失败和缓存损坏，文件分享面板使用替身，测试不会发送音频。
 
-发布时只取 `dist/.pages-files.json` 列出的 `dist/pages/` 文件，逐项核对大小和摘要后放入独立的 `gh-pages` 分支根目录。保留 `.nojekyll`、`THIRD-PARTY.md` 和 `licenses/`。清单本身、模型源文件、测试录音和旧构建残留均留在发布目录之外。检查分支差异后正常推送，保留前次提交以便回退。
+发布时按 `dist/.pages-files.json` 核对 `dist/pages/` 内文件的大小和摘要，放入独立的 `gh-pages` 分支根目录。保留 `.nojekyll`、`THIRD-PARTY.md` 和 `licenses/`。为兼容仍打开的旧页面，2.1 另保留上一次已发布首页引用的 4 个旧版带指纹文件（入口脚本、样式、渲染和 FLAC 脚本）。只从已发布版本核验内容后选取，不要将整个构建目录递归复制。清单、测试录音、模型原件与中间构建均不发布。检查分支差异后正常推送，保留前次提交以便回退。
 
 上线后在新终端复测公开地址。下面命令会通过两个全新的浏览器会话各加载一次四轨模型。单独测触控可在 `node tests/pages.mjs` 后加 `--mobile-only`。
 
 ```powershell
 $env:ORBITONE_PAGES_URL = 'https://attention-transformer.github.io/Orbitone/'
-try { node tests/pages.mjs } finally { Remove-Item Env:ORBITONE_PAGES_URL }
+try {
+    node tests/duo.mjs
+    if ($LASTEXITCODE) { throw '双曲环绕验证未通过' }
+    node tests/pages.mjs
+} finally {
+    Remove-Item Env:ORBITONE_PAGES_URL
+}
 ```
 
 检查 `qa/pages/live/` 的报告、截图和 FLAC。发布目录按内容生成文件名，若站点刚更新且遇到加载错误，核对 GitHub 的 Pages 构建提交以及浏览器实际收到的 `index.html` 和脚本地址。

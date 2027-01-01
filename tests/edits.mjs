@@ -1,11 +1,12 @@
 // Rehearse canceled gestures, reloads and deliberate identity collisions on an isolated offline origin.
 import {browser} from './chrome.mjs'
+import {out} from '../tools/bundle.mjs'
 import {pathToFileURL} from 'node:url'
 import {readFile} from 'node:fs/promises'
 import {existsSync} from 'node:fs'
 import assert from 'node:assert/strict'
 if(!existsSync('qa/mono.wav'))await import('./fixtures.mjs')
-const target=process.env.ORBITONE_URL||pathToFileURL('dist/Orbitone/index.html').href
+const target=process.env.ORBITONE_URL||pathToFileURL(out+'/index.html').href
 const b=await browser(),errors=[],results=[]
 const page=await b.newPage({viewport:{width:1440,height:960},offline:true})
 page.setDefaultTimeout(6000)

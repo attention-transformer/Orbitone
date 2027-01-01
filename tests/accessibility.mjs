@@ -10,9 +10,10 @@ for(const colorScheme of ['dark','light'])for(const [width,height] of [[1440,900
  await page.waitForFunction(()=>document.querySelector('#loading')?.hidden)
  await page.evaluate(()=>document.fonts.ready)
  await page.addScriptTag({path:'node_modules/axe-core/axe.min.js'})
- for(const id of width===390?['home','chorus','mixer','export','batch','navLibrary']:width===1440?['home','chorus','mastering','mixer','beatSync','editBounds','export','batch','help','navLibrary']:['home','chorus','export']){
+ for(const id of width===390?['home','chorus','mixer','duo','export','batch','navLibrary']:width===1440?['home','chorus','mastering','mixer','duo','beatSync','editBounds','export','batch','help','navLibrary']:['home','chorus','duo','export']){
    if(id==='batch'){await page.locator('#export').click();await page.locator('#exp-batch').click()}
    else if(id!=='home')await page.locator('#'+id).click()
+   if(id==='duo')await page.locator('#duoPlay:enabled').waitFor()
    await page.waitForTimeout(300)
    const issues=await page.evaluate(async()=>{
      const a=await window.axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}})

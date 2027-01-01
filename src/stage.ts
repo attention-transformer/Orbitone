@@ -111,6 +111,10 @@ export function mixedStage(stage?:StageMix){
 export function locate(t:ObjectMix,s:Settings,time:number,out=point()){
   const seconds=time-(s.scoped?s.a:0)
   const turn=seconds/(t.period||s.period)*(t.reverse!==s.reverse?-1:1)
+  return positionAt(t,turn,out)
+}
+// A free path can also be driven by a continuous phase clock (two-song mode).
+export function positionAt(t:ObjectMix,turn:number,out=point()){
   const f=turn-Math.floor(turn),a=2*Math.PI*f
   let az=t.az,el=t.el,dist=t.dist
   switch(t.path){

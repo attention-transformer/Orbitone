@@ -30,7 +30,7 @@ try{
      const result=await p.evaluate(({size,reducedMotion})=>{
        const q=id=>document.getElementById(id),bad=[]
        const r=id=>q(id).getBoundingClientRect()
-       for(const id of ['theme','import','produce','export','original','effect','play','chorus','repeatPart','boundA','boundB','cycleValue','spatial','enhance','mastering','mixer','zoomWave','editBounds','r-period','orbitMode','swingMode','crossMode','cw','ccw','lyrics']){
+       for(const id of ['theme','import','produce','export','original','effect','play','chorus','repeatPart','boundA','boundB','cycleValue','spatial','enhance','mastering','mixer','duo','zoomWave','editBounds','r-period','orbitMode','swingMode','crossMode','cw','ccw','lyrics']){
          const rect=r(id),el=q(id)
          // Switches extend their hit area by 4 px via ::after.
          if(el.matches('.toggle')&&rect.width+8<44)bad.push(['switch hit width',id])
@@ -43,7 +43,7 @@ try{
        const ms=getComputedStyle(q('play')).transitionDuration
        if(reducedMotion==='reduce'&&parseFloat(ms))bad.push(['motion',ms])
        const dialogs={}
-       for(const id of ['mixer','export','mastering','beatSync','headphoneTest','editBounds']){
+       for(const id of ['mixer','duo','export','mastering','beatSync','headphoneTest','editBounds']){
          q(id).click()
          const el=q('dialog'),box=el.getBoundingClientRect()
          const overflow=Math.max(0,el.scrollWidth-el.clientWidth)
@@ -63,7 +63,7 @@ try{
  await b.close()
 }
 const failures=report.filter(x=>x.bad.length).map(x=>[x.width,x.size,x.bad])
-console.log(report.length,'views',report.length*6,'sheets',failures.length,'failures')
+console.log(report.length,'views',report.length*7,'sheets',failures.length,'failures')
 console.log(JSON.stringify([...new Set(failures.map(x=>JSON.stringify(x)))].map(x=>JSON.parse(x))))
 assert.deepEqual(errors,[])
 assert.equal(failures.length,0)

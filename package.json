@@ -1,6 +1,6 @@
 {
   "name": "orbitone-studio",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -8,6 +8,7 @@
     "build:pages": "node tools/pages.mjs",
     "preview:pages": "node tools/preview-pages.mjs",
     "qa:pages": "node tests/pages.mjs",
+    "qa:duo": "node tests/duo.mjs",
     "dev": "node tools/build.mjs --dev",
     "start": "node tools/serve.mjs",
     "typecheck": "tsc --noEmit",

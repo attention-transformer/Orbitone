@@ -1,5 +1,7 @@
 import type {AudioData,Mix,Moment,Stats,Stereo,Analysis} from './model'
 import {buffers,copyAudio,baseStats} from './model'
+import type {DuoMessage,DuoState} from './duo'
+import {routeDuo,type DuoMixer} from './duo-dsp'
 import {Mixer} from './dsp'
 import {readLocal} from './packed'
 import {site} from './site'
@@ -18,6 +20,23 @@ export class Engine {
   private worklet?:AudioWorkletNode
   private legacy?:ScriptProcessorNode
   private mixer?:Mixer
+  private pair?:DuoMixer
+  private duoRevision=0
+  onDuo?:(s:DuoState)=>void
+  sendDuo(message:DuoMessage){
+    if(this.worklet){
+      const sources=message.action==='load'?message.sources:message.action==='replace'?[message.source]:[]
+      const transfer=new Set<ArrayBuffer>()
+      for(const item of sources)if(Array.isArray(item))
+        for(const ch of item)transfer.add(ch.buffer as ArrayBuffer)
+      this.worklet.port.postMessage({type:'duo',message,session:this.serial,revision:++this.duoRevision},[...transfer])
+    }else if(this.mixer){
+      // Keep the same plan snapshot semantics as postMessage without copying PCM.
+      const snapshot='plan' in message?{...message,plan:structuredClone(message.plan)}:message
+      this.pair=routeDuo(this.pair,this.mixer.data,snapshot)
+      if(this.pair)this.onDuo?.(this.pair.state())
+    }
+  }
   private serial=0
   private sequence=0
   private intent=0
@@ -65,7 +84,10 @@ export class Engine {
         await ctx.audioWorklet.addModule(workletURL)
         const node=this.worklet=new AudioWorkletNode(ctx,'orbitone',{numberOfInputs:0,numberOfOutputs:1,outputChannelCount:[2]})
         node.port.onmessage=({data:m})=>{
-          if(m.session===this.serial&&m.sequence===this.sequence)this.emit(m)
+          if(m.session!==this.serial)return
+          if(m.duo){
+            if(m.revision===this.duoRevision)this.onDuo?.(m.duo)
+          }else if(m.sequence===this.sequence)this.emit(m)
         }
         node.onprocessorerror=()=>this.onError(new Error('实时音频线程中断，请重新打开页面。'))
         node.connect(tap)
@@ -75,6 +97,13 @@ export class Engine {
     }
     const processor=this.legacy=ctx.createScriptProcessor(2048,0,2)
     processor.onaudioprocess=(e)=>{
+      if(this.pair){
+        if(this.pair.playing){
+          this.pair.process(e.outputBuffer.getChannelData(0),e.outputBuffer.getChannelData(1))
+          this.onDuo?.(this.pair.state())
+        }
+        return
+      }
       if(!this.mixer?.playing)return
       const l=e.outputBuffer.getChannelData(0),r=e.outputBuffer.getChannelData(1)
       this.mixer.process(l,r)
@@ -152,7 +181,7 @@ export class Engine {
     })
   }
   load(music:AudioData,settings:Mix,stats:Stats=baseStats,position=0,play=false,prepared?:Stereo|AudioData){
-    this.resuming=false
+    this.resuming=false;this.pair=undefined
     this.serial++
     if(this.worklet){
       const data=prepared&&!Array.isArray(prepared)?prepared:copyAudio(music,prepared)
@@ -167,7 +196,7 @@ export class Engine {
   unload(){
     this.cancelAnalyze?.()
     this.worklet?.port.postMessage({type:'unload',session:this.serial})
-    this.mixer=undefined;this.serial++
+    this.mixer=this.pair=undefined;this.serial++
     this.emit(initialMoment())
   }
   seek(position:number){

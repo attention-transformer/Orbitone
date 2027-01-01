@@ -1,6 +1,13 @@
-# 接手 Orbitone 2.0
+# 接手 Orbitone 2.1
 
 从 `src/app.ts` 的 `Studio` 和 `src/model.ts` 的 `Settings` 开始。工作台用原生 TypeScript，浏览器构建入口是 `tools/build.mjs`。所有音频在本地处理。播放器、导出和后台模型各有自己的时钟和内存所有权。
+
+## 双曲模式从哪里开始
+
+1. `src/app.ts` 在主工程装载完毕后识别 `#duo`。`src/duo-studio.ts` 中的 Session 暂停主工程，并按主曲 ID 独立保存双曲配置。曲库负责文件本体。改动一轨、关闭面板或后来的读取请求会让旧请求失效。禁止把 A/B 的选段写回主工程的选区。
+2. `src/duo.ts` 管理曲目范围、四种路线和每秒转数。前三种模式使用同一运动周期，自由模式各轨单独积分。`src/duo-dsp.ts` 的 Voice 按各自的输入帧前进，首帧计入、尾帧排除。场景的输出帧决定总时间。一首循环时不要重置另一首或运动相位。
+3. `src/duo-wave.ts`、`src/duo-orbit.ts` 与 `src/duo-view.ts` 负责选段、空间控制和界面。`src/engine.ts` 把消息送到 AudioWorklet 或兼容引擎。只转移拷贝的通道数据，主工程已有音频可复用。进度按会话和消息版本校验。
+4. `src/duo-output.ts` 收集导出选项。`src/jobs.ts` 冻结导出开始时的设置，只交接所需的选段。`src/export-worker.ts` 用同一个 DuoMixer 渲染并保护峰值。试听暂停与监听静音无需烘入文件。实测流程见 [双曲环绕实测](docs/optimization.md#双曲环绕实测)。
 
 ## 先走一次制作
 
@@ -39,6 +46,9 @@
 npm run typecheck
 npm test
 npm run build
+npm run build:pages
+npm run qa:duo
+node tests/bench-duo.mjs
 npm run qa
 npm run qa:edits
 npm run qa:ui

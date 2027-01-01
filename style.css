@@ -8,6 +8,7 @@
 @import url("./controls.css");
 @import url("./dialogs.css");
 @import url("./motion.css");
+@import url("./duo.css");
 @font-face {font-family:"Figtree";src:url("./node_modules/@fontsource-variable/figtree/files/figtree-latin-wght-normal.woff2") format("woff2");font-weight:300 900;font-display:swap}
 @font-face {font-family:"Instrument Sans";src:url("./node_modules/@fontsource-variable/instrument-sans/files/instrument-sans-latin-wght-normal.woff2") format("woff2");font-weight:400 700;font-display:swap}
 

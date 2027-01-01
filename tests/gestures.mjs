@@ -1,5 +1,6 @@
 // Real Chromium touch input, not scripted changes to the final values.
 import {browser} from './chrome.mjs'
+import {out} from '../tools/bundle.mjs'
 import {pathToFileURL} from 'node:url'
 import assert from 'node:assert/strict'
 const b=await browser(),errors=[]
@@ -19,7 +20,7 @@ const read=()=>page.evaluate(()=>{
   return [r.x,r.y,Number(document.getElementById('wave').getAttribute('aria-valuenow')),a.getAnimations()[0]?.playState]
 })
 try{
- await page.goto(process.env.ORBITONE_URL||pathToFileURL('dist/Orbitone/index.html').href)
+ await page.goto(process.env.ORBITONE_URL||pathToFileURL(out+'/index.html').href)
  await ready()
  await fill('boundB','20.10')
  for(const id of ['aGrip','bGrip']){
@@ -38,6 +39,9 @@ try{
  await home()
  await tap('play')
  await page.waitForFunction(()=>document.querySelector('#play').getAttribute('aria-label').includes('暂停'))
+ // A resumed audio context may acknowledge play before the first worklet block.
+ // Wait for actual audio, then require BOTH clocks to advance in the same window.
+ await page.waitForFunction(()=>Number(document.querySelector('#wave').getAttribute('aria-valuenow'))>20)
  const l=await read()
  await page.waitForTimeout(270)
  const r=await read()

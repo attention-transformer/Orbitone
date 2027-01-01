@@ -284,6 +284,7 @@ export class Panels {
       '<div class="mix-modes">'+choices({cross:'双轨交叉',fixed:'固定左右',orbit:'整体环绕'},'双轨模式')+'</div>',
       '<div class="rule"></div>',
       a.music.kind!=='pair'?listAction('splitFour','Layers','AI 分离四轨','人声、鼓组、贝斯和其他乐器可独立混音'):'',
+      listAction('mixDuo','Orbit','双曲环绕','两首歌分别选段、循环和调速'),
       listAction('importLayers','FileUp','添加多条音轨','自动安排起点，含当前音轨最多 6 轨'),
       original?listAction('splitAI','Mic2','AI 分离人声与伴奏','Spleeter 在浏览器本地运行'):'',
       listAction('importPair','FileAudio',original?'导入 B 轨':'替换 B 轨','选择另一份可编辑的音频'),
@@ -295,6 +296,7 @@ export class Panels {
     bind('soloA',()=>a.change({muteA:false,muteB:!a.s.muteB||a.s.muteA}))
     bind('soloB',()=>a.change({muteB:false,muteA:!a.s.muteA||a.s.muteB}))
     for(const mode of ['cross','fixed','orbit'] as const)bind('opt-'+mode,()=>a.change({mode,spatial:true}))
+    bind('mixDuo',()=>a.duo.open())
     bind('splitFour',()=>void a.soundstage.split());bind('importLayers',()=>field('layersFile').click())
     bind('importPair',()=>field('pairFile').click());bind('splitAI',()=>a.tasks.splitDialog())
     bind('dropAux',()=>{
@@ -402,6 +404,7 @@ export class Panels {
       '<h3>调节多轨</h3><p>人声、鼓组、贝斯和其他乐器可以分别调整。拖动声场里的圆点改变方位和距离，再调高度和运动方式。添加自己的音轨后，可让它从 A 点或播放位置开始，最多同时混合 6 轨。歌曲超过 7 分钟时，先选较短的一段就能分轨。</p>',
       '<h3>先听空间效果</h3><p>戴上耳机，点击播放。切换「原声」和「效果」做对比。光点显示声源方向，点秒数可输入每轮 1 至 32 秒，数值越小转得越快。点 BPM 或「跟拍」可设置每轮拍数。建议关闭设备上其他空间音效，避免重复处理。</p>',
       '<h3>让副歌自动环绕</h3><p>点「试听推荐」循环试听。按 C 切到下一段，点「采用」保留选段，按 Esc 还原。重复处也可能是前奏或间奏。拖动波形选段，点放大镜微调，或输入 A、B 时间。关闭「片段循环」后，歌曲会继续播放，离开选段时恢复原来的声场。</p>',
+      '<h3>让两首歌独立循环</h3><p>点耳机图下方的「双曲环绕」，在 A、B 各选一首歌。拖动波形选段，点循环或输入起止时间。左右交替在前方往返，双星环绕保持相对，反向交错迎面经过。自由轨迹可给两曲单独设路线和周期。点「一起播放」试听，点「导出」设置成品时长。关闭双曲窗口会暂停试听。</p>',
       '<h3>让两条音轨互换左右</h3><p>「双轨交叉」默认使用左右声道。打开「双轨混音」可导入 B 轨或分离人声。浏览器会保存分轨和修复结果，重要作品请另行导出。</p>',
       '<h3>文件与隐私</h3><p>拖入可编辑的 MP3、FLAC、WAV 等文件，解码能力由浏览器决定。单个文件上限 450 MB、30 分钟。无法读取 .ncm 等平台加密文件。音频、收藏和设置只保存在本浏览器，清理站点数据会移除本地副本。</p>',
       '<h3>键盘操作</h3><div class="shortcuts">',

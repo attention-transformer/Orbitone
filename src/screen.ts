@@ -45,6 +45,7 @@ export function screen(available:boolean){
  '<div class="signal-note" id="signalNote" role="status" hidden></div>',
  '<button id="lyricLine" class="lyric-line" hidden></button>',
  '<button id="headphoneTest" title="测试左右声道">'+icon('Headphones',15)+'<span>建议佩戴耳机</span></button>',
+ '<button id="duo" aria-haspopup="dialog" title="为两首歌分别选段、循环和调节音量" disabled>'+icon('Orbit',16)+'双曲环绕</button>',
  '<button id="viewSwitch" title="切换频谱视图" aria-label="切换频谱视图">'+icon('ChartNoAxesColumn',17)+'<span>频谱</span></button>',
  '</div>',
  '<div class="timeline" id="timeline">',

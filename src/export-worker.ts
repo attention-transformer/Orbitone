@@ -3,6 +3,9 @@ import {Loudness} from './meter'
 import { PeakGuard } from './peaks'
 import {stemSample} from './stage-bus'
 import { Mixer } from './dsp'
+import {DuoMixer} from './duo-dsp'
+import type {DuoPlan,Pair} from './duo'
+import type {Stereo} from './model'
 import { gaplessHeader } from './mp3'
 import { buffers, clamp, renderBlock, type AudioData, type Mix, type Stats } from './model'
 export type Format='wav'|'wav16'|'mp3'|'flac'
@@ -245,6 +248,34 @@ async function render(job:RenderJob){
   if(meter&&meter.frames!==frames)throw Error('电平检查与文件长度不一致，请重新制作。')
   send({blob,lufs:meter?.value(),peak:format==='mp3'?peak*mp3Gain:peak,reduction:guard?-20*Math.log10(guard.minimum):0})
 }
+function mixDuo(job:{plan:DuoPlan,sources:Pair<Stereo>,rate:number,frames:number,format:Format}){
+  const {plan,sources,rate,frames,format}=job
+  if(!(frames>0&&frames<=rate*1800))throw Error('请设置 30 分钟以内的导出时长。')
+  const mixer=new DuoMixer(rate,sources,plan)
+  const out=new Sink(format,frames,rate)
+  const guard=new PeakGuard(renderBlock,(a,b,n)=>out.add(a,b,n))
+  const l=new Float32Array(renderBlock),r=l.slice()
+  const edge=Math.min(Math.floor(frames/2),Math.round(rate*.006))
+  let peak=0,last=-1
+  mixer.command({action:'play'})
+  for(let at=0;at<frames;at+=renderBlock){
+    const n=Math.min(frames-at,renderBlock)
+    mixer.process(l,r,n)
+    for(let j=0;j<n;j++){
+      const distance=Math.min(at+j,frames-1-at-j)
+      if(distance<edge){
+        const gain=.5-.5*Math.cos(Math.PI*distance/edge)
+        l[j]*=gain;r[j]*=gain
+      }
+      peak=Math.max(peak,Math.abs(l[j]),Math.abs(r[j]))
+    }
+    guard.push(l,r,n,at+n===frames)
+    const progress=Math.floor(100*(at+n)/frames)
+    if(progress!==last){last=progress;send({progress})}
+  }
+  if(!Number.isFinite(peak)||peak<1e-7)throw Error('导出没有可听声音，请检查音量、静音和选段。')
+  send({blob:out.finish(),peak})
+}
 self.onmessage=async e=>{
   try{
     if(e.data.format==='flac'){
@@ -254,6 +285,7 @@ self.onmessage=async e=>{
         await new Promise(r=>setTimeout(r,25))
       }
     }
-    await render(e.data)
+    if(e.data.duo)mixDuo(e.data)
+    else await render(e.data)
   }catch(err){send({error:(err as Error).message})}
 }
