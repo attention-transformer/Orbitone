@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0c0d0f">
+  <meta name="color-scheme" content="dark light">
+  <script>
+    try {
+      const mode=JSON.parse(localStorage.getItem('orbitone.v1.theme')||'"system"')
+      document.documentElement.dataset.theme=mode==='light'||(mode!=='dark'&&matchMedia('(prefers-color-scheme:light)').matches)?'light':'dark'
+    } catch { document.documentElement.dataset.theme=matchMedia('(prefers-color-scheme:light)').matches?'light':'dark' }
+  </script>
+  <meta name="description" content="Orbitone 本地音乐工作台。为耳机制作双耳环绕，选择片段、混合双轨和导出音频。">
+  <link rel="icon" href="./assets/mark-f94bccc4095ea81a.svg">
+  <title>Orbitone · 空间音乐工作台</title>
+  <meta name="referrer" content="no-referrer">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./assets/orbitone-607904453ba0f949.png">
+  <link rel="preload" as="script" href="./assets/app-c078b21c45b1f74c.js">
+  <link rel="stylesheet" href="./assets/ui-DMYP4NKC.css">
+  <style>html{background:#0d0e10;color:#fafafa}html[data-theme=light]{background:#f7f6f3;color:#17181a}.web-boot{font:500 16px/1.6 system-ui;min-height:85svh;display:grid;align-content:center;justify-items:center;gap:16px;text-align:center;padding:24px}.web-boot a{color:inherit;text-underline-offset:4px}</style>
+</head>
+<body>
+  <div id="app"><div class="web-boot" role="status"><img src="./assets/mark-f94bccc4095ea81a.svg" width="48" height="44" alt="Orbitone"><span id="bootText">正在打开音乐工作台…</span><a href="./" hidden id="bootRetry">重新加载</a></div></div>
+  <noscript>打开此播放器需要在浏览器中允许 JavaScript。</noscript>
+  <script src="./assets/app-c078b21c45b1f74c.js" onerror="document.getElementById('bootText').textContent='网页没有加载完成，请检查网络连接。';document.getElementById('bootRetry').hidden=false"></script>
+</body>
+</html>
